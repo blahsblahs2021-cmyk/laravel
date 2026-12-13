@@ -1,29 +1,30 @@
 <?php
 
 namespace App\Providers;
-use Illuminate\Support\Facades\View;
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Gate;
-use App\Policies\PostPolicy;
-use App\Policies\CommentPolicy;
-use App\Models\User;
-use App\Models\Post;
+
+use App\Events\CommentPosted;
+use App\Events\PostPublished;
+use App\Listeners\FlushPostCache;
+use App\Listeners\NotifyPostAuthor;
+use App\Listeners\SendPostPublishedNotification;
 use App\Models\Category;
 use App\Models\Comment;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Event;
-use App\Listeners\FlushPostCache;
-use App\Listeners\SendPostPublishedNotification;
-use App\Listeners\NotifyPostAuthor;
-use App\Events\PostPublished;
-use App\Events\CommentPosted;
-use App\Observers\CategoryObserver;
-use App\Observers\PostObserver;
-use App\Observers\CommentObserver;
+use App\Models\Post;
+use App\Models\User;
 use App\Notifications\Channels\DatabaseChannel;
-use Illuminate\Notifications\ChannelManager;
+use App\Observers\CategoryObserver;
+use App\Observers\CommentObserver;
+use App\Observers\PostObserver;
+use App\Policies\CommentPolicy;
+use App\Policies\PostPolicy;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,30 +42,29 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
 
-        Model::preventLazyLoading(!app()->isProduction());
+        Model::preventLazyLoading(! app()->isProduction());
 
+        // Notification Channel
+        // Override the 'database' channel with out custom one
+        $this->app->extend(ChannelManager::class, function ($manager) {
+            $manager->extend('database', fn () => new DatabaseChannel);
 
-        //Notification Channel
-        //Override the 'database' channel with out custom one
-        $this->app->extend(ChannelManager::class, function($manager){
-            $manager->extend('database', fn() => new DatabaseChannel());
             return $manager;
         });
 
-        //Observer
+        // Observer
         Post::observe(PostObserver::class);
         Category::observe(CategoryObserver::class);
         Comment::observe(CommentObserver::class);
         // ── Policies ───────────────────────────────────────────
-        Gate::policy(Post::class,    PostPolicy::class);
+        Gate::policy(Post::class, PostPolicy::class);
         Gate::policy(Comment::class, CommentPolicy::class);
 
-
-        //Like
+        // Like
         Relation::enforceMorphMap([
-            'post'  => Post::class,
+            'post' => Post::class,
             'comment' => Comment::class,
-            'user'      => User::class, //required: Sanctum's token table is polymorphic
+            'user' => User::class, // required: Sanctum's token table is polymorphic
         ]);
         // ── Gates ──────────────────────────────────────────────
 
@@ -76,12 +76,11 @@ class AppServiceProvider extends ServiceProvider
                 return true;
             }
             // Returning null means: continue to the gate/policy
-        });        
-
-        Gate::define('update', function(User $user, Post $post){
-            return $user->is_admin || ($user->is_editor && $user->id === $post->user_id);
         });
 
+        Gate::define('update', function (User $user, Post $post) {
+            return $user->is_admin || ($user->is_editor && $user->id === $post->user_id);
+        });
 
         // Can user access the admin panel?
         Gate::define('access-admin', function (User $user) {
@@ -93,8 +92,8 @@ class AppServiceProvider extends ServiceProvider
             return $user->is_editor;
         });
 
-        //The editors can reach the queues
-        Gate::define('moderate-content', fn(User $user) => $user->is_editor);
+        // The editors can reach the queues
+        Gate::define('moderate-content', fn (User $user) => $user->is_editor);
 
         // Can user moderate comments?
         Gate::define('moderate-comments', function (User $user) {
@@ -111,20 +110,20 @@ class AppServiceProvider extends ServiceProvider
             return $user->is_admin;
         });
 
-        View::share('user', (object)[
+        View::share('user', (object) [
             'name' => 'Web Pro',
             'isAdmin' => true,
             'isSubscribed' => false,
         ]);
-        View::composer('components.notification-sidebar', function($view) {
-            //temporary: hardcoded collection so the component works now
-            //replace this in module 2 with a real eloquent query
+        View::composer('components.notification-sidebar', function ($view) {
+            // temporary: hardcoded collection so the component works now
+            // replace this in module 2 with a real eloquent query
             /*$notifications = collect([
                 (object)['title'=>'New comment on your post', 'body'=> 'John replied to your post.'],
                 (object)['title'=>'Your post was liked', 'body'=> 'Sara liked your post..'],
                 (object)['title'=>'Welcome to the platform', 'body'=> 'Thanks for joining us!'],
             ]);*/
-         
+
             /*$notifications = collect([
                 (object)[
                     'type'=>'comment',
@@ -163,21 +162,20 @@ class AppServiceProvider extends ServiceProvider
                 ],
 
             ]);*/
-            
+
             // Now — real database query
             $notifications = auth()->check()
                 ? auth()->user()
-                        ->notifications()
-                        ->latest()
-                        ->take(10)
-                        ->get()
+                    ->notifications()
+                    ->latest()
+                    ->take(10)
+                    ->get()
                 : collect();
 
             $view->with('notifications', $notifications);
         });
 
-
-        //Map events to listeners explicitly
+        // Map events to listeners explicitly
         /*Event::listen(
             PostPublished::class,
             FlushPostCache::class
@@ -188,8 +186,8 @@ class AppServiceProvider extends ServiceProvider
         );
         Event::listen(CommentPosted::class, NotifyPostAuthor::class);*/
 
-        //Listen to Laravel's built-in Registered event
-        //Fires automatically when a new user registers
+        // Listen to Laravel's built-in Registered event
+        // Fires automatically when a new user registers
         /*Event::listen(Registered::class, function($event){
             //$event->user is the newly registered User
             \Log::info('New user registered', ['id'=>$event->user->id]);

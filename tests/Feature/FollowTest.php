@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace Tests\Features;
 
@@ -6,17 +6,19 @@ use App\Models\User;
 use App\Notifications\NewFollowerNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Tests\TestCase; 
+use Tests\TestCase;
 
-class FollowTest extends TestCase{
+class FollowTest extends TestCase
+{
     use RefreshDatabase;
+
     public function test_user_can_follow_and_unfollow(): void
     {
-        
+
         Notification::fake();
 
         $alice = User::factory()->create();
-        $bob   = User::factory()->create();
+        $bob = User::factory()->create();
 
         // Follow
         $this->actingAs($alice)->post("/users/{$bob->profile->username}/follow");
@@ -43,25 +45,25 @@ class FollowTest extends TestCase{
         $this->assertEquals(0, $user->following()->count());
     }
 
-    public function test_follow_notifies_but_unfollow_does_not():void{
+    public function test_follow_notifies_but_unfollow_does_not(): void
+    {
         Notification::fake();
 
         $alice = User::factory()->create();
         $bob = User::factory()->create();
 
         $this->actingAs($alice)->post("/users/{$bob->profile->username}/follow");
-        Notification::assertSentToTimes($bob, NewFollowerNotification::class,1);
+        Notification::assertSentToTimes($bob, NewFollowerNotification::class, 1);
 
-        $this->actingAs($alice)->post("/users/{$bob->profile->username}/follow"); //unfollow
-        Notification::assertSentToTimes($bob, NewFollowerNotification::class,1); //still 1
+        $this->actingAs($alice)->post("/users/{$bob->profile->username}/follow"); // unfollow
+        Notification::assertSentToTimes($bob, NewFollowerNotification::class, 1); // still 1
     }
 
-    public function test_guest_cannot_follow(): void{
+    public function test_guest_cannot_follow(): void
+    {
         $bob = User::factory()->create();
 
         $this->post("/users/{$bob->profile->username}/follow")
             ->assertRedirect(route('login'));
     }
-
-
 }

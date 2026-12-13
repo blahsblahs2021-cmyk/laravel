@@ -6,16 +6,15 @@ use App\Http\Resources\V1\PostResource;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class ApiV1Test extends TestCase
 {
     use RefreshDatabase;
-    
+
     public function test_index_has_a_stable_public_shape(): void
     {
         Sanctum::actingAs(User::factory()->create(), ['*']);
@@ -28,19 +27,19 @@ class ApiV1Test extends TestCase
                     'id', 'title', 'slug', 'excerpt', 'cover_image', 'status', 'is_featured',
                     'reading_time', 'views_count', 'likes_count', 'comments_count',
                     'published_at', 'url',
-                    'author'   => ['id', 'name', 'username', 'avatar'],
+                    'author' => ['id', 'name', 'username', 'avatar'],
                     'category' => ['id', 'name', 'slug'],
                     'tags',
                 ]],
                 'links' => ['first', 'last', 'prev', 'next'],
-                'meta'  => ['current_page', 'last_page', 'per_page', 'total'],
+                'meta' => ['current_page', 'last_page', 'per_page', 'total'],
             ])
             ->assertJsonMissingPath('data.0.body')              // lists don't carry the body
             ->assertJsonMissingPath('data.0.author.email');     // whitelist, not blacklist
     }
 
-    //this test is what makes whenLoaded() safe: it proves the resource omits keys
-    //instead of lazyloading them
+    // this test is what makes whenLoaded() safe: it proves the resource omits keys
+    // instead of lazyloading them
     public function test_unloaded_relations_are_omitted(): void
     {
         $post = Post::factory()->published()->create();   // nothing eager loaded
@@ -87,8 +86,8 @@ class ApiV1Test extends TestCase
     public function test_write_endpoints_require_the_write_ability(): void
     {
         $payload = [
-            'title'       => 'A brand new API post',
-            'body'        => str_repeat('word ', 20),
+            'title' => 'A brand new API post',
+            'body' => str_repeat('word ', 20),
             'category_id' => Category::factory()->create()->id,
         ];
 
@@ -127,7 +126,7 @@ class ApiV1Test extends TestCase
 
     public function test_email_is_exposed_on_me_but_never_on_public_profiles(): void
     {
-        $user  = User::factory()->create();
+        $user = User::factory()->create();
         $other = User::factory()->create();
         Sanctum::actingAs($user, ['*']);
 
@@ -153,5 +152,4 @@ class ApiV1Test extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['title', 'body', 'category_id']);
     }
-
 }

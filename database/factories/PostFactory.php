@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Post;
 use App\Enums\PostStatus;
 use App\Models\Category;
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -35,18 +35,18 @@ class PostFactory extends Factory
             //  automatically create a new User and use its ID here"
             // This lets you create a Post standalone without
             // worrying about its author
-            'user_id'     => User::factory(),
+            'user_id' => User::factory(),
 
             // Same pattern for category
             'category_id' => Category::factory(),
 
             // ── Content ──────────────────────────────────────
 
-            'title'  => $title,
+            'title' => $title,
 
             // Str::slug converts 'Hello World' → 'hello-world'
             // Every post gets a unique URL-safe slug
-            'slug'   => Str::slug($title),
+            'slug' => Str::slug($title),
 
             // Two sentences as a short excerpt
             'excerpt' => fake()->paragraph(2),
@@ -76,10 +76,10 @@ class PostFactory extends Factory
         ];
     }
 
-    //States------------------------------------
-    //state() accepts a closure or array
-    //it mergers with definition() - only the fields you specify change
-    //everything elese stay the same as definition()
+    // States------------------------------------
+    // state() accepts a closure or array
+    // it mergers with definition() - only the fields you specify change
+    // everything elese stay the same as definition()
 
     public function draft(): static
     {
@@ -88,7 +88,7 @@ class PostFactory extends Factory
         // - published_at = null (not published yet)
         // Everything else (title, body, etc.) stays as definition() defined
         return $this->state([
-            'status'       => PostStatus::Draft,
+            'status' => PostStatus::Draft,
             'published_at' => null,
         ]);
     }
@@ -98,7 +98,7 @@ class PostFactory extends Factory
         // A featured post must also be published
         // State can override multiple fields
         return $this->state([
-            'status'      => PostStatus::Published,
+            'status' => PostStatus::Published,
             'is_featured' => true,
         ]);
     }
@@ -106,7 +106,7 @@ class PostFactory extends Factory
     public function published(): static
     {
         return $this->state([
-            'status'       => PostStatus::Published,
+            'status' => PostStatus::Published,
             'published_at' => fake()->dateTimeBetween('-1 year', 'now'),
         ]);
     }
@@ -115,12 +115,12 @@ class PostFactory extends Factory
     {
         // Pending = waiting for admin approval
         return $this->state([
-            'status'       => PostStatus::Pending,
+            'status' => PostStatus::Pending,
             'published_at' => null,
         ]);
     }
 
-    //State with a closure - for computed values
+    // State with a closure - for computed values
     public function popular(): static
     {
         return $this->state(function (array $attributes) {
@@ -128,10 +128,9 @@ class PostFactory extends Factory
             // You can reference them here
             return [
                 'views_count' => fake()->numberBetween(10000, 500000),
-                'status'      => PostStatus::Published,
+                'status' => PostStatus::Published,
                 // title stays whatever definition() gave it
             ];
         });
     }
-
 }

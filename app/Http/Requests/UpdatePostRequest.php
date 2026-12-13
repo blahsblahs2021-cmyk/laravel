@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -70,8 +69,8 @@ class UpdatePostRequest extends FormRequest
                 Rule::in(['draft', 'published']),
             ],
 
-            'allow_comments'   => ['boolean'],
-            'meta_title'       => ['nullable', 'string', 'max:255'],
+            'allow_comments' => ['boolean'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -79,13 +78,13 @@ class UpdatePostRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required'       => 'Your post needs a title.',
-            'title.unique'         => 'A post with this title already exists.',
-            'body.min'             => 'Please write at least 50 characters.',
+            'title.required' => 'Your post needs a title.',
+            'title.unique' => 'A post with this title already exists.',
+            'body.min' => 'Please write at least 50 characters.',
             'category_id.required' => 'Please select a category.',
-            'cover_image.image'    => 'The cover must be an image file.',
-            'cover_image.max'      => 'The image must be smaller than 2MB.',
-            'tags.max'             => 'You can select at most 5 tags.',
+            'cover_image.image' => 'The cover must be an image file.',
+            'cover_image.max' => 'The image must be smaller than 2MB.',
+            'tags.max' => 'You can select at most 5 tags.',
         ];
     }
 
@@ -94,14 +93,14 @@ class UpdatePostRequest extends FormRequest
         return [
             'category_id' => 'category',
             'cover_image' => 'cover image',
-            'tags.*'      => 'tag',
+            'tags.*' => 'tag',
         ];
     }
 
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'title'          => trim($this->title ?? ''),
+            'title' => trim($this->title ?? ''),
             'allow_comments' => $this->boolean('allow_comments'),
         ]);
     }

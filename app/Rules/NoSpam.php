@@ -4,7 +4,6 @@ namespace App\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Translation\PotentiallyTranslatedString;
 
 class NoSpam implements ValidationRule
 {
@@ -20,6 +19,7 @@ class NoSpam implements ValidationRule
         foreach ($this->spamPatterns as $pattern) {
             if (preg_match($pattern, $value)) {
                 $fail("The {$attribute} appears to contain spam content.");
+
                 return;
             }
         }

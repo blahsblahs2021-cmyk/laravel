@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +18,7 @@ class UpdateProfileRequest extends FormRequest
 
     public function rules(): array
     {
-        $user    = $this->user();
+        $user = $this->user();
         $profile = $user->profile;
 
         return [
@@ -93,7 +92,7 @@ class UpdateProfileRequest extends FormRequest
             ],
 
             'email_notifications' => ['boolean'],
-            'is_public'           => ['boolean'],
+            'is_public' => ['boolean'],
 
             'avatar' => [
                 'nullable',
@@ -112,12 +111,12 @@ class UpdateProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.alpha_dash'   => 'Username can only contain letters, numbers, dashes and underscores.',
-            'username.unique'       => 'This username is already taken.',
-            'email.unique'          => 'This email is already registered.',
-            'website.url'           => 'Please enter a valid URL including https://',
-            'avatar.dimensions'     => 'Avatar must be between 100×100 and 4000×4000 pixels.',
-            'avatar.max'            => 'Avatar must be smaller than 1MB.',
+            'username.alpha_dash' => 'Username can only contain letters, numbers, dashes and underscores.',
+            'username.unique' => 'This username is already taken.',
+            'email.unique' => 'This email is already registered.',
+            'website.url' => 'Please enter a valid URL including https://',
+            'avatar.dimensions' => 'Avatar must be between 100×100 and 4000×4000 pixels.',
+            'avatar.max' => 'Avatar must be smaller than 1MB.',
         ];
     }
 
@@ -125,7 +124,7 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'email_notifications' => 'email notifications',
-            'is_public'           => 'public profile',
+            'is_public' => 'public profile',
         ];
     }
 
@@ -133,10 +132,10 @@ class UpdateProfileRequest extends FormRequest
     {
         // Strip @ from social handles if pasted
         $this->merge([
-            'twitter'             => ltrim($this->twitter ?? '', '@'),
-            'github'              => ltrim($this->github ?? '', '@'),
+            'twitter' => ltrim($this->twitter ?? '', '@'),
+            'github' => ltrim($this->github ?? '', '@'),
             'email_notifications' => $this->boolean('email_notifications'),
-            'is_public'           => $this->boolean('is_public'),
+            'is_public' => $this->boolean('is_public'),
         ]);
     }
 }

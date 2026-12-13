@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class CommentRejectedNotification extends Notification implements ShouldQueue
@@ -14,7 +13,8 @@ class CommentRejectedNotification extends Notification implements ShouldQueue
     /**
      * Create a new notification instance.
      */
-    public function __construct(public Post $post){
+    public function __construct(public Post $post)
+    {
         $this->onQueue('notifications');
     }
 
@@ -23,16 +23,16 @@ class CommentRejectedNotification extends Notification implements ShouldQueue
         return ['database'];
     }
 
-    public function toDatabase(object $notifiable): array{
+    public function toDatabase(object $notifiable): array
+    {
         return [
             'type' => 'comment',
             'title' => 'Your comment was not approved',
-            'body'  => "On: {$this->post->title}",
-            'data'  => [
+            'body' => "On: {$this->post->title}",
+            'data' => [
                 'post_id' => $this->post->id,
-                'post_url'=> route('posts.show', $this->post),
-            ]
+                'post_url' => route('posts.show', $this->post),
+            ],
         ];
     }
-  
 }

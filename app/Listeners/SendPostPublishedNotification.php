@@ -6,19 +6,18 @@ use App\Events\PostPublished;
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 
-//ShouldQueue - this listener runs in the background
-//Without it - runs synchronously, blocks the response
+// ShouldQueue - this listener runs in the background
+// Without it - runs synchronously, blocks the response
 class SendPostPublishedNotification implements ShouldQueue
 {
-    //Which queue to use - 'notifications' or 'default
+    // Which queue to use - 'notifications' or 'default
     public string $queue = 'notifications';
 
-    //how many times to retry if it fails
+    // how many times to retry if it fails
     public int $tries = 3;
 
-    //Seconds to wait before retrying
+    // Seconds to wait before retrying
     public int $backoff = 60;
 
     /**
@@ -27,20 +26,20 @@ class SendPostPublishedNotification implements ShouldQueue
     public function handle(PostPublished $event): void
     {
         $post = $event->post;
-        //Notify all users who follow the author
-        //For now - notify all active users (followers in module 6)
+        // Notify all users who follow the author
+        // For now - notify all active users (followers in module 6)
         User::active()
             ->where('id', '!=', $post->user_id)
-            ->each(function(User $user) use ($post){
+            ->each(function (User $user) use ($post) {
                 Notification::create([
                     'user_id' => $user->id,
-                    'type'  => 'system',
+                    'type' => 'system',
                     'title' => "{$post->author->name} published a new post",
-                    'body'  => $post->title,
-                    'data'  => [
+                    'body' => $post->title,
+                    'data' => [
                         'post_id' => $post->id,
-                        'post_url'  => route('posts.show',$post),
-                    ]
+                        'post_url' => route('posts.show', $post),
+                    ],
                 ]);
             });
     }

@@ -16,9 +16,9 @@ return new class extends Migration
 
             // One profile per user — FK with cascade
             $table->foreignId('user_id')
-                  ->unique()          // enforces hasOne — one user, one profile
-                  ->constrained()
-                  ->cascadeOnDelete(); // user deleted → profile deleted
+                ->unique()          // enforces hasOne — one user, one profile
+                ->constrained()
+                ->cascadeOnDelete(); // user deleted → profile deleted
 
             // ── Identity ──────────────────────────────────────
             $table->string('avatar')->nullable();

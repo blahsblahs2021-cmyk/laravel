@@ -24,7 +24,6 @@ class UserController extends Controller
         ]);
     }*/
 
-
     // GET /api/v1/users/{username}
     public function show(Request $request, string $username): UserResource
     {

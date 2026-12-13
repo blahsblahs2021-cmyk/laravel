@@ -12,17 +12,18 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Laravel\Facades\Image;
 
 class ProcessCoverImage implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    
-    public int    $tries   = 2;
-    public int    $timeout = 120; // image processing can be slow
+    public int $tries = 2;
+
+    public int $timeout = 120; // image processing can be slow
 
     public function __construct(
-        public readonly Post   $post,
+        public readonly Post $post,
         public readonly string $rawPath, // path of the unprocessed upload
     ) {
         $this->onQueue('images');
@@ -36,18 +37,21 @@ class ProcessCoverImage implements ShouldQueue
         if (! $post) {
             // Post was deleted — clean up the raw file and stop
             Storage::disk('public')->delete($this->rawPath);
+
             return;
         }
 
         // Read the raw uploaded file
         $rawContents = Storage::disk('public')->get($this->rawPath);
 
-        if (! $rawContents) return;
+        if (! $rawContents) {
+            return;
+        }
 
         // Process — resize and convert to WebP
-        $processedPath = 'covers/' . uniqid('cover_') . '.webp';
+        $processedPath = 'covers/'.uniqid('cover_').'.webp';
 
-        $image = \Intervention\Image\Laravel\Facades\Image::read($rawContents)
+        $image = Image::read($rawContents)
             ->scaleDown(width: 1200)
             ->toWebp(quality: 80);
 
@@ -60,12 +64,12 @@ class ProcessCoverImage implements ShouldQueue
         $post->update(['cover_image' => $processedPath]);
 
         // Also generate a thumbnail
-        $thumb = \Intervention\Image\Laravel\Facades\Image::read($image)
+        $thumb = Image::read($image)
             ->scaleDown(width: 400)
             ->toWebp(quality: 70);
 
         Storage::disk('public')->put(
-            'covers/thumbs/' . basename($processedPath),
+            'covers/thumbs/'.basename($processedPath),
             $thumb
         );
     }
@@ -77,8 +81,8 @@ class ProcessCoverImage implements ShouldQueue
 
         \Log::error('ProcessCoverImage failed', [
             'post_id' => $this->post->id,
-            'path'    => $this->rawPath,
-            'error'   => $e->getMessage(),
+            'path' => $this->rawPath,
+            'error' => $e->getMessage(),
         ]);
     }
 }

@@ -9,6 +9,7 @@ use App\Models\Tag;
 use App\Services\CacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TagController extends Controller
@@ -18,8 +19,8 @@ class TagController extends Controller
     public function index(): View
     {
         $tags = Tag::withCount('posts')
-                   ->orderByDesc('post_count')
-                   ->get();
+            ->orderByDesc('post_count')
+            ->get();
 
         return view('admin.tags.index', compact('tags'));
     }
@@ -27,7 +28,7 @@ class TagController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'  => ['required', 'string', 'max:100', 'unique:tags'],
+            'name' => ['required', 'string', 'max:100', 'unique:tags'],
             'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
@@ -42,8 +43,8 @@ class TagController extends Controller
     public function update(Request $request, Tag $tag): RedirectResponse
     {
         $validated = $request->validate([
-            'name'  => ['required', 'string', 'max:100',
-                        \Illuminate\Validation\Rule::unique('tags')->ignore($tag->id)],
+            'name' => ['required', 'string', 'max:100',
+                Rule::unique('tags')->ignore($tag->id)],
             'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 

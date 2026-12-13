@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,7 +32,7 @@ class Profile extends Model
         'follower_count',
         'following_count',
     ];
-    
+
     /**
      * Get the attributes that should be cast.
      *
@@ -41,13 +41,13 @@ class Profile extends Model
     protected function casts(): array
     {
         return [
-            'email_notifications'   => 'boolean',
             'email_notifications' => 'boolean',
-            'is_public'           => 'boolean',
-            'birth_date'          => 'date',
-            'post_count'          => 'integer',
-            'follower_count'      => 'integer',
-            'following_count'     => 'integer',
+            'email_notifications' => 'boolean',
+            'is_public' => 'boolean',
+            'birth_date' => 'date',
+            'post_count' => 'integer',
+            'follower_count' => 'integer',
+            'following_count' => 'integer',
         ];
     }
 
@@ -59,11 +59,11 @@ class Profile extends Model
     protected function avatarUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->avatar
+            get: fn () => $this->avatar
                 ? Storage::disk('public')->url($this->avatar)
-                : "https://ui-avatars.com/api/?name=" .
-                  urlencode($this->user->name) .
-                  "&background=random&color=fff&size=128",
+                : 'https://ui-avatars.com/api/?name='.
+                  urlencode($this->user->name).
+                  '&background=random&color=fff&size=128',
         );
     }
 
@@ -71,10 +71,10 @@ class Profile extends Model
     protected function websiteUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->website
+            get: fn () => $this->website
                 ? (str_starts_with($this->website, 'http')
                     ? $this->website
-                    : 'https://' . $this->website)
+                    : 'https://'.$this->website)
                 : null,
         );
     }

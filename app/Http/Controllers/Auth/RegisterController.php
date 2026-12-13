@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Jobs\SendWelcomeEmail;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendWelcomeEmail;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -27,9 +27,9 @@ class RegisterController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
 
-            'email'    => [
+            'email' => [
                 'required',
                 'string',
                 'lowercase',     // force lowercase
@@ -59,10 +59,10 @@ class RegisterController extends Controller
         // Log the user in immediately
         Auth::login($user);
 
-         // Dispatch welcome email job — runs in background after response
-        //SendWelcomeEmail::dispatchAfterResponse($user);
+        // Dispatch welcome email job — runs in background after response
+        // SendWelcomeEmail::dispatchAfterResponse($user);
         SendWelcomeEmail::dispatch($user);
-        
+
         // Send to dashboard
         return redirect()->route('dashboard');
     }

@@ -18,8 +18,8 @@ class BookmarkSeeder extends Seeder
         User::pluck('id')->each(function ($userId) use ($postIds) {
             $rows = $postIds->random(min(rand(2, 6), $postIds->count()))
                 ->map(fn ($postId) => [
-                    'user_id'    => $userId,
-                    'post_id'    => $postId,
+                    'user_id' => $userId,
+                    'post_id' => $postId,
                     'created_at' => now()->subDays(rand(0, 30)),
                     'updated_at' => now(),
                 ])

@@ -62,8 +62,8 @@ trait Likeable
         // Raw update on purpose: a like is not an edit. This skips model events
         // (so PostObserver doesn't fire) and leaves updated_at alone.
         DB::table($this->getTable())
-          ->where($this->getKeyName(), $this->getKey())
-          ->update(['likes_count' => $count]);
+            ->where($this->getKeyName(), $this->getKey())
+            ->update(['likes_count' => $count]);
 
         $this->likes_count = $count;
         $this->syncOriginalAttribute('likes_count');

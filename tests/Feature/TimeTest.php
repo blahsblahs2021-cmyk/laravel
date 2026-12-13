@@ -6,11 +6,10 @@ use App\Events\CommentPosted;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
-use Illuminate\Support\Facades\Cache;
+
 class TimeTest extends TestCase
 {
     use RefreshDatabase;
@@ -18,7 +17,7 @@ class TimeTest extends TestCase
     public function test_a_scheduled_post_appears_when_its_time_comes(): void
     {
         Post::factory()->published()->create([
-            'title'        => 'Scheduled for tomorrow',
+            'title' => 'Scheduled for tomorrow',
             'published_at' => now()->addDay(),
         ]);
         Post::factory()->published()->create(['published_at' => now()->subDay()]);   // a second row
@@ -30,12 +29,12 @@ class TimeTest extends TestCase
         $this->get('/posts')->assertSee('Scheduled for tomorrow');
     }
 
-    public function test_a_verification_link_expires_after_an_hour(): void 
+    public function test_a_verification_link_expires_after_an_hour(): void
     {
         $user = User::factory()->unverified()->create();
 
-        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60),[
-            'id'    => $user->id,
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
+            'id' => $user->id,
             'hash' => sha1($user->getEmailForVerification()),
         ]);
 
@@ -44,15 +43,15 @@ class TimeTest extends TestCase
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 
-    //only if you added the 5-comments-per-minute limit from lesson 5.3
-    public function test_the_comment_rate_limit_resets_after_a_minute():void 
+    // only if you added the 5-comments-per-minute limit from lesson 5.3
+    public function test_the_comment_rate_limit_resets_after_a_minute(): void
     {
-        Event::fake([CommentPosted::class]);    //we are testing the limit, not the notifications
+        Event::fake([CommentPosted::class]);    // we are testing the limit, not the notifications
 
         $this->signIn();
         $post = Post::factory()->published()->create();
 
-        foreach(range(1,5) as $i){
+        foreach (range(1, 5) as $i) {
             $this->post("/posts/{$post->slug}/comments", ['body' => "Comment number {$i}."])
                 ->assertSessionHasNoErrors();
         }

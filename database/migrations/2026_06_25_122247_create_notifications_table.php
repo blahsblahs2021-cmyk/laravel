@@ -23,15 +23,15 @@ return new class extends Migration
 
             $table->string('title');
             $table->string('body')->nullable();
-            $table->json('data')->nullable();//Flexible - store IDs, urls, extra context
+            $table->json('data')->nullable(); // Flexible - store IDs, urls, extra context
 
             $table->timestamp('read_at')->nullable();
-            //null = unread ; has value - read
+            // null = unread ; has value - read
 
             $table->timestamps();
 
-            $table->index(['user_id','read_at']);
-            //Optimises: Where user_id = ? and read_at is NULL
+            $table->index(['user_id', 'read_at']);
+            // Optimises: Where user_id = ? and read_at is NULL
         });
     }
 

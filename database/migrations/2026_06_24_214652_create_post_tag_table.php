@@ -11,27 +11,27 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('post_tag', function (Blueprint $table) {
-        // Pivot tables have NO id() by default
-        // Just the two foreign keys
+        Schema::create('post_tag', function (Blueprint $table) {
+            // Pivot tables have NO id() by default
+            // Just the two foreign keys
 
-        $table->foreignId('post_id')
-              ->constrained()
-              ->cascadeOnDelete();
-        // Post deleted → remove its tag rows from pivot
+            $table->foreignId('post_id')
+                ->constrained()
+                ->cascadeOnDelete();
+            // Post deleted → remove its tag rows from pivot
 
-        $table->foreignId('tag_id')
-              ->constrained()
-              ->cascadeOnDelete();
-        // Tag deleted → remove its post rows from pivot
+            $table->foreignId('tag_id')
+                ->constrained()
+                ->cascadeOnDelete();
+            // Tag deleted → remove its post rows from pivot
 
-        // Composite primary key — prevents duplicate combinations
-        $table->primary(['post_id', 'tag_id']);
+            // Composite primary key — prevents duplicate combinations
+            $table->primary(['post_id', 'tag_id']);
 
-        // Optional: extra columns on the pivot
-        $table->timestamp('tagged_at')->useCurrent();
-        $table->timestamps();
-    });
+            // Optional: extra columns on the pivot
+            $table->timestamp('tagged_at')->useCurrent();
+            $table->timestamps();
+        });
     }
 
     /**

@@ -17,9 +17,10 @@ class SendWeeklyDigestEmail implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    //public string $queue   = 'emails';
-    public int    $tries   = 3;
-    public int    $timeout = 60;
+    // public string $queue   = 'emails';
+    public int $tries = 3;
+
+    public int $timeout = 60;
 
     // Backoff — wait longer between each retry
     public array $backoff = [60, 300, 600];
@@ -55,8 +56,8 @@ class SendWeeklyDigestEmail implements ShouldQueue
     {
         \Log::error('SendWeeklyDigestEmail failed', [
             'user_id' => $this->user->id,
-            'email'   => $this->user->email,
-            'error'   => $e->getMessage(),
+            'email' => $this->user->email,
+            'error' => $e->getMessage(),
         ]);
     }
 }

@@ -1,16 +1,20 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\EnsureUserIsAdmin;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Auth\AuthenticationException;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,17 +22,17 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        then: function() {
+        then: function () {
             Route::middleware('web')
                 ->group(base_path('routes/auth.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'admin'     => \App\Http\Middleware\EnsureUserIsAdmin::class,
-            'active'    => \App\Http\Middleware\EnsureUserIsActive::class,
-            'abilities' => \Laravel\Sanctum\Http\Middleware\CheckAbilities::class,        // needs ALL
-            'ability'   => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,    // needs ANY
+            'admin' => EnsureUserIsAdmin::class,
+            'active' => EnsureUserIsActive::class,
+            'abilities' => CheckAbilities::class,        // needs ALL
+            'ability' => CheckForAnyAbility::class,    // needs ANY
         ]);
     })
     /*->withExceptions(function (Exceptions $exceptions) {
@@ -95,14 +99,14 @@ return Application::configure(basePath: dirname(__DIR__))
             ValidationException::class,
             NotFoundHttpException::class,
         ]);
-        
+
     })->create();*/
     ->withExceptions(function (Exceptions $exceptions) {
-        
+
         // Everything under /api returns JSON, whatever Accept header was sent.
         // This one rule fixes 401, 403, 404, 422 and 500 together.
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request, \Throwable $e) => $request->is('api/*') || $request->expectsJson()
+            fn (Request $request, Throwable $e) => $request->is('api/*') || $request->expectsJson()
         );
 
         // The one thing worth overriding: Laravel's default 404 message contains

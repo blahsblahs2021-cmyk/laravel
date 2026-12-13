@@ -8,28 +8,26 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class WebhookNotifierTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void 
+    protected function setUp(): void
     {
         parent::setUp();
         config(['services.webhook.url' => 'http://hooks.example.test/blog']);
     }
 
-    public function test_it_post_the_event_to_the_webhook(): void 
+    public function test_it_post_the_event_to_the_webhook(): void
     {
         Http::fake(['hooks.example.test/*' => Http::response(['ok' => true], 200)]);
         $post = Post::factory()->published()->create();
 
         $this->assertTrue(app(WebhookNotifier::class)->postPublished($post));
 
-        Http::assertSent(fn(Request $request) => 
-            $request->url() === 'http://hooks.example.test/blog'
+        Http::assertSent(fn (Request $request) => $request->url() === 'http://hooks.example.test/blog'
             && $request['event'] === 'post.published'
             && $request['title'] === $post->title
         );
@@ -47,14 +45,14 @@ class WebhookNotifierTest extends TestCase
         Http::assertSentCount(2);
     }
 
-    public function test_it_reports_failure_when_every_attempt_fails(): void 
+    public function test_it_reports_failure_when_every_attempt_fails(): void
     {
         Sleep::fake();
         Http::fake(['hooks.example.test/*' => Http::response('down', 503)]);
         $this->assertFalse(app(WebhookNotifier::class)->postPublished(Post::factory()->published()->create()));
     }
 
-    public function test_it_does_nothing_when_no_url_is_configured(): void 
+    public function test_it_does_nothing_when_no_url_is_configured(): void
     {
         config(['services.webhook.url' => null]);
         Http::fake();

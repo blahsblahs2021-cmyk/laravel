@@ -2,19 +2,18 @@
 
 namespace App\Models;
 
-
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Category;
+
 class Category extends Model
 {
     use HasFactory;
 
-    //---Configuration---------------------------
+    // ---Configuration---------------------------
     protected $fillable = [
         'parent_id',
         'name',
@@ -26,7 +25,7 @@ class Category extends Model
         'is_visible',
     ];
 
-     /**
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -34,9 +33,9 @@ class Category extends Model
     protected function casts(): array
     {
         return [
-            'is_visible'  => 'boolean',
-            'sort_order'  => 'integer',
-            'post_count'  => 'integer',
+            'is_visible' => 'boolean',
+            'sort_order' => 'integer',
+            'post_count' => 'integer',
         ];
     }
 
@@ -44,15 +43,15 @@ class Category extends Model
         'full_name',
     ];
 
-    //---Route Model Binding --------------------------
+    // ---Route Model Binding --------------------------
 
     public function getRouteKeyName(): string
     {
         return 'slug';
     }
 
-    //---lifecycle hooks--------------------------
-    
+    // ---lifecycle hooks--------------------------
+
     protected static function booted(): void
     {
         static::creating(function (Category $category) {
@@ -62,22 +61,21 @@ class Category extends Model
         });
     }
 
-    //---Accessors-------------------------------------------------
+    // ---Accessors-------------------------------------------------
 
     // Full name includes parent: "Technology > Laravel"
     protected function fullName(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->parent
-                ? $this->parent->name . ' › ' . $this->name
+            get: fn () => $this->parent
+                ? $this->parent->name.' › '.$this->name
                 : $this->name,
         );
     }
-   
 
-    //---Relationships---------------------------
+    // ---Relationships---------------------------
 
-     // Self-referential — parent category
+    // Self-referential — parent category
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'parent_id');
@@ -87,7 +85,7 @@ class Category extends Model
     public function children(): HasMany
     {
         return $this->hasMany(Category::class, 'parent_id')
-                    ->orderBy('sort_order');
+            ->orderBy('sort_order');
     }
 
     // Recursive children — all descendants at any depth
@@ -108,11 +106,11 @@ class Category extends Model
     public function publishedPosts(): HasMany
     {
         return $this->hasMany(Post::class)
-                    ->where('status', 'published');
+            ->where('status', 'published');
     }
-    //---Local scopes---------------------------
-    
-   // Only top-level categories (no parent)
+    // ---Local scopes---------------------------
+
+    // Only top-level categories (no parent)
     public function scopeTopLevel(Builder $query): Builder
     {
         return $query->whereNull('parent_id');
@@ -130,8 +128,7 @@ class Category extends Model
         return $query->orderBy('sort_order')->orderBy('name');
     }
 
-
-    //---Business logic----------------------------
+    // ---Business logic----------------------------
 
     // Check if this is a top-level category
     public function isTopLevel(): bool

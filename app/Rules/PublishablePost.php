@@ -5,9 +5,8 @@ namespace App\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Translation\PotentiallyTranslatedString;
 
-class PublishablePost implements ValidationRule, DataAwareRule
+class PublishablePost implements DataAwareRule, ValidationRule
 {
     // Laravel sets this before calling validate()
     private array $data = [];
@@ -16,6 +15,7 @@ class PublishablePost implements ValidationRule, DataAwareRule
     public function setData(array $data): static
     {
         $this->data = $data;
+
         return $this;
     }
 

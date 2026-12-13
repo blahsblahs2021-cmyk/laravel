@@ -2,19 +2,18 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Tests\TestCase;
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
 
 class PostPolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-     // The policy, as a table. Read it like the rulebook it is.
+    // The policy, as a table. Read it like the rulebook it is.
     public static function matrix(): array
     {
         $actors = ['guest', 'stranger', 'owner', 'editor', 'admin'];
@@ -53,27 +52,27 @@ class PostPolicyTest extends TestCase
         $this->assertSame(
             $expected,
             $allowed,
-            "Expected {$actor} " . ($expected ? 'to be allowed to' : 'to be denied') . " {$ability} a {$state} post."
+            "Expected {$actor} ".($expected ? 'to be allowed to' : 'to be denied')." {$ability} a {$state} post."
         );
     }
 
-    public function test_only_active_users_can_create_posts(): void 
+    public function test_only_active_users_can_create_posts(): void
     {
         $this->assertTrue(Gate::forUser(User::factory()->create())->allows('create', Post::class));
         $this->assertFalse(Gate::forUser(User::factory()->create(['is_active' => false]))->allows('create', Post::class));
         $this->assertFalse(Gate::forUser(null)->allows('create', Post::class));
     }
 
-    public function test_a_denied_approval_explains_itself():void 
+    public function test_a_denied_approval_explains_itself(): void
     {
         $post = Post::factory()->published()->create();
         $response = Gate::forUser(User::factory()->create())->inspect('approve', $post);
 
         $this->assertTrue($response->denied());
-        $this->assertNotEmpty($response->message()); //the Response::deny('...')
+        $this->assertNotEmpty($response->message()); // the Response::deny('...')
     }
 
-    public function test_only_admins_pass_the_access_admin_gate(): void 
+    public function test_only_admins_pass_the_access_admin_gate(): void
     {
         $this->assertTrue(Gate::forUser(User::factory()->admin()->create())->allows('access-admin'));
         $this->assertFalse(Gate::forUser(User::factory()->editor()->create())->allows('access-admin'));
@@ -84,12 +83,11 @@ class PostPolicyTest extends TestCase
     private function makeActor(string $actor, Post $post): ?User
     {
         return match ($actor) {
-            'guest'    => null,
+            'guest' => null,
             'stranger' => User::factory()->create(),               // a regular user who does not own the post
-            'owner'    => User::findOrFail($post->user_id),
-            'editor'   => User::factory()->editor()->create(),
-            'admin'    => User::factory()->admin()->create(),
+            'owner' => User::findOrFail($post->user_id),
+            'editor' => User::factory()->editor()->create(),
+            'admin' => User::factory()->admin()->create(),
         };
     }
-
 }

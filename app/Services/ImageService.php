@@ -6,11 +6,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
 
-
-
 class ImageService
 {
-    //Process and store an avatar - resize to square
+    // Process and store an avatar - resize to square
     public function storeAvatar(UploadedFile $file, ?string $old = null): string
     {
         // Delete old avatar
@@ -19,7 +17,7 @@ class ImageService
         }
 
         // Generate a unique filename
-        $filename = 'avatars/' . uniqid('avatar_') . '.webp';
+        $filename = 'avatars/'.uniqid('avatar_').'.webp';
 
         // Read → resize → encode → save
         $image = Image::read($file)
@@ -31,14 +29,14 @@ class ImageService
         return $filename;
     }
 
-    //Process and store a cover image
+    // Process and store a cover image
     public function storeCover(UploadedFile $file, ?string $old = null): string
     {
         if ($old) {
             Storage::disk('public')->delete($old);
         }
 
-        $filename = 'covers/' . uniqid('cover_') . '.webp';
+        $filename = 'covers/'.uniqid('cover_').'.webp';
 
         $image = Image::read($file)
             ->scaleDown(width: 1200)    // max width 1200px, keep ratio
@@ -49,7 +47,7 @@ class ImageService
         return $filename;
     }
 
-    //Generate a thumbnail from an existing stored image
+    // Generate a thumbnail from an existing stored image
     public function makeThumbnail(string $path, int $width = 400): string
     {
         $thumb = str_replace('covers/', 'covers/thumbs/', $path);
@@ -65,7 +63,7 @@ class ImageService
         return $thumb;
     }
 
-    //Delete a file safety - no error if it doesn't exist
+    // Delete a file safety - no error if it doesn't exist
     public function delete(?string $path): void
     {
         if ($path && Storage::disk('public')->exists($path)) {

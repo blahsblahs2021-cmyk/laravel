@@ -8,6 +8,7 @@ use App\Models\Profile;
 use App\Notifications\NewFollowerNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class FollowController extends Controller
@@ -44,14 +45,14 @@ class FollowController extends Controller
         $profile->load('user');
 
         $users = $profile->user->followers()
-                         ->with('profile')                       // avatar_url needs it
-                         ->latest('follows.created_at')          // newest follow first
-                         ->paginate(20);
+            ->with('profile')                       // avatar_url needs it
+            ->latest('follows.created_at')          // newest follow first
+            ->paginate(20);
 
         return view('profile.connections', [
-            'profile'        => $profile,
-            'users'          => $users,
-            'type'           => 'followers',
+            'profile' => $profile,
+            'users' => $users,
+            'type' => 'followers',
             'myFollowingIds' => $this->myFollowingIds(),
         ]);
     }
@@ -63,14 +64,14 @@ class FollowController extends Controller
         $profile->load('user');
 
         $users = $profile->user->following()
-                         ->with('profile')
-                         ->latest('follows.created_at')
-                         ->paginate(20);
+            ->with('profile')
+            ->latest('follows.created_at')
+            ->paginate(20);
 
         return view('profile.connections', [
-            'profile'        => $profile,
-            'users'          => $users,
-            'type'           => 'following',
+            'profile' => $profile,
+            'users' => $users,
+            'type' => 'following',
             'myFollowingIds' => $this->myFollowingIds(),
         ]);
     }
@@ -82,7 +83,7 @@ class FollowController extends Controller
 
     // ONE query that returns every id the viewer follows. Rows in the list
     // check this in memory, so showing follow state for 20 users costs 1 query, not 20.
-    private function myFollowingIds(): \Illuminate\Support\Collection
+    private function myFollowingIds(): Collection
     {
         return auth()->check()
             ? auth()->user()->following()->pluck('users.id')

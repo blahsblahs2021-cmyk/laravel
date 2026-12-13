@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Tag extends Model
 {
     use HasFactory;
-    
-    //--Configuration--------------------------------
+
+    // --Configuration--------------------------------
     protected $fillable = [
         'name',
         'slug',
@@ -20,24 +20,24 @@ class Tag extends Model
     ];
 
     /**
-    * Get the attributes that should be cast.
-    *
-    * @return array<string, string>
-    */
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
             'post_count' => 'integer',
         ];
     }
-    
-    //--Route Model Binding -------------------------------
+
+    // --Route Model Binding -------------------------------
     public function getRouteKeyName(): string
     {
         return 'slug';
     }
 
-    //--LifeCycle Hooks---------------------------
+    // --LifeCycle Hooks---------------------------
     protected static function booted(): void
     {
         static::creating(function (Tag $tag) {
@@ -46,24 +46,24 @@ class Tag extends Model
             }
         });
     }
-    //--Relations-------------------------------------
+    // --Relations-------------------------------------
 
     // Posts with this tag — many-to-many through post_tag pivot
     public function posts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class)
-                    ->withTimestamps(); // tracks when tag was added to post
+            ->withTimestamps(); // tracks when tag was added to post
     }
 
     // Only published posts with this tag
     public function publishedPosts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class)
-                    ->where('status', 'published')
-                    ->withTimestamps();
+            ->where('status', 'published')
+            ->withTimestamps();
     }
 
-    //--Local scopes------------------------------------
+    // --Local scopes------------------------------------
 
     // Popular tags — most posts
     public function scopePopular(Builder $query): Builder
@@ -77,7 +77,7 @@ class Tag extends Model
         return $query->where('post_count', '>', 0);
     }
 
-    //--Business Logic ---------------------------------
+    // --Business Logic ---------------------------------
 
     public function incrementPostCount(): void
     {

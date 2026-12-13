@@ -14,9 +14,9 @@ class CategoryResource extends JsonResource
         // Deliberately NOT using the full_name accessor: it reads $this->parent,
         // which would lazy-load.
         return [
-            'id'    => $this->id,
-            'name'  => $this->name,
-            'slug'  => $this->slug,
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
             'color' => $this->color,
         ];
     }

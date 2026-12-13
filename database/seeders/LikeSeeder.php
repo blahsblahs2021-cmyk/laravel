@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Like;
 use App\Models\Post;
 use App\Models\User;
@@ -17,17 +16,17 @@ class LikeSeeder extends Seeder
     public function run(): void
     {
         $userIds = User::pluck('id');
-        $rows    = [];
+        $rows = [];
 
         Post::published()->pluck('id')->each(function ($postId) use ($userIds, &$rows) {
             $userIds->random(rand(1, min(12, $userIds->count())))
                 ->each(function ($userId) use ($postId, &$rows) {
                     $rows[] = [
-                        'user_id'       => $userId,
+                        'user_id' => $userId,
                         'likeable_type' => 'post',      // the morph alias, not the class
-                        'likeable_id'   => $postId,
-                        'created_at'    => now(),
-                        'updated_at'    => now(),
+                        'likeable_id' => $postId,
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     ];
                 });
         });

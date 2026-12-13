@@ -12,15 +12,12 @@ class PostApprovedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    
-
     public function __construct(
         public readonly Post $post,
     ) {
         $this->onQueue('notifications');
     }
 
-    
     public function via(object $notifiable): array
     {
         $channels = ['database'];
@@ -32,20 +29,20 @@ class PostApprovedNotification extends Notification implements ShouldQueue
         return $channels;
     }
 
-
     public function toDatabase(object $notifiable): array
     {
         return [
-            'type'  => 'system',
-            'title' => "Your post was approved and published",
-            'body'  => $this->post->title,
-            'data'  => [
-                'post_id'   => $this->post->id,
+            'type' => 'system',
+            'title' => 'Your post was approved and published',
+            'body' => $this->post->title,
+            'data' => [
+                'post_id' => $this->post->id,
                 'post_slug' => $this->post->slug,
-                'post_url'  => route('posts.show', $this->post),
+                'post_url' => route('posts.show', $this->post),
             ],
         ];
     }
+
     /**
      * Get the mail representation of the notification.
      */
@@ -54,11 +51,9 @@ class PostApprovedNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject('Your post has been approved!')
             ->greeting("Great news, {$notifiable->name}!")
-            ->line("Your post has been approved and is now live:")
+            ->line('Your post has been approved and is now live:')
             ->line("**\"{$this->post->title}\"**")
             ->action('View Your Post', route('posts.show', $this->post))
             ->line('Keep writing and sharing your knowledge!');
     }
-
-    
 }

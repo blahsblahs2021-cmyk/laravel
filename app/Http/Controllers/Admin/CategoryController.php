@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Services\CacheService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CategoryController extends Controller
@@ -18,8 +19,8 @@ class CategoryController extends Controller
     public function index(): View
     {
         $categories = Category::withCount('posts')
-                               ->ordered()
-                               ->get();
+            ->ordered()
+            ->get();
 
         return view('admin.categories.index', compact('categories'));
     }
@@ -27,12 +28,12 @@ class CategoryController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'       => ['required', 'string', 'max:255', 'unique:categories'],
-            'color'      => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'name' => ['required', 'string', 'max:255', 'unique:categories'],
+            'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $validated['slug']       = \Str::slug($validated['name']);
+        $validated['slug'] = \Str::slug($validated['name']);
         $validated['sort_order'] = $validated['sort_order'] ?? Category::max('sort_order') + 1;
 
         Category::create($validated);
@@ -45,9 +46,9 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         $validated = $request->validate([
-            'name'       => ['required', 'string', 'max:255',
-                             \Illuminate\Validation\Rule::unique('categories')->ignore($category->id)],
-            'color'      => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'name' => ['required', 'string', 'max:255',
+                Rule::unique('categories')->ignore($category->id)],
+            'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_visible' => ['boolean'],
         ]);

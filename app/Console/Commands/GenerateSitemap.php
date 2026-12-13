@@ -4,14 +4,14 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Post;
 use App\Models\Category;
-use App\Models\Tag;
+use App\Models\Post;
 use Illuminate\Console\Command;
 
 class GenerateSitemap extends Command
 {
-    protected $signature   = 'sitemap:generate';
+    protected $signature = 'sitemap:generate';
+
     protected $description = 'Generate the XML sitemap';
 
     public function handle(): int
@@ -42,9 +42,9 @@ class GenerateSitemap extends Command
             ->latest('published_at')
             ->each(function ($post) use ($urls) {
                 $urls->push([
-                    'loc'        => route('posts.show', $post->slug),
-                    'lastmod'    => $post->updated_at->toAtomString(),
-                    'priority'   => '0.8',
+                    'loc' => route('posts.show', $post->slug),
+                    'lastmod' => $post->updated_at->toAtomString(),
+                    'priority' => '0.8',
                     'changefreq' => 'weekly',
                 ]);
             });
@@ -52,15 +52,15 @@ class GenerateSitemap extends Command
         // Category pages
         Category::visible()->each(function ($category) use ($urls) {
             $urls->push([
-                'loc'      => route('posts.index', ['category' => $category->id]),
+                'loc' => route('posts.index', ['category' => $category->id]),
                 'priority' => '0.6',
                 'changefreq' => 'weekly',
             ]);
         });
 
         // Build XML
-        $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
         foreach ($urls as $url) {
             $xml .= "  <url>\n";

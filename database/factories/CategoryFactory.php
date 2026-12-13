@@ -19,13 +19,14 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         $name = fake()->unique()->words(2, true);
+
         return [
-            'name'        => Str::title($name),
-            'slug'        => Str::slug($name),
+            'name' => Str::title($name),
+            'slug' => Str::slug($name),
             'description' => fake()->sentence(),
-            'color'       => fake()->safeHexColor(),
-            'is_visible'  => true,
-            'sort_order'  => fake()->numberBetween(1, 20),
+            'color' => fake()->safeHexColor(),
+            'is_visible' => true,
+            'sort_order' => fake()->numberBetween(1, 20),
         ];
     }
 

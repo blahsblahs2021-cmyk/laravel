@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('slug')->unique();
-            $table->string('color',7)->default('#1D9E75');
+            $table->string('color', 7)->default('#1D9E75');
             $table->unsignedInteger('post_count');
             $table->timestamps();
         });

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Likeable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,15 +10,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Concerns\Likeable;
 
 class Comment extends Model
 {
-
     use HasFactory;
-    use SoftDeletes;
     use Likeable;
-    //--Configuration-----------------------------
+    use SoftDeletes;
+
+    // --Configuration-----------------------------
     protected $fillable = [
         'post_id',
         'user_id',
@@ -29,16 +29,16 @@ class Comment extends Model
     ];
 
     /**
-    * Get the attributes that should be cast.
-    *
-    * @return array<string, string>
-    */
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
             'is_approved' => 'boolean',
             'likes_count' => 'integer',
-            'deleted_at'  => 'datetime',
+            'deleted_at' => 'datetime',
         ];
     }
 
@@ -46,7 +46,7 @@ class Comment extends Model
         'is_reply',
         'time_ago',
     ];
-    //--Lifecycle hooks---------------------------
+    // --Lifecycle hooks---------------------------
 
     /*protected static function booted(): void
     {
@@ -69,13 +69,13 @@ class Comment extends Model
         });
     }*/
 
-    //--Accessors----------------------------------
+    // --Accessors----------------------------------
 
     // Is this a reply to another comment?
     protected function isReply(): Attribute
     {
         return Attribute::make(
-            get: fn() => !is_null($this->parent_id),
+            get: fn () => ! is_null($this->parent_id),
         );
     }
 
@@ -83,14 +83,13 @@ class Comment extends Model
     protected function timeAgo(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->created_at->diffForHumans(),
+            get: fn () => $this->created_at->diffForHumans(),
         );
     }
 
+    // --Relationships------------------------------
 
-    //--Relationships------------------------------
-
-    //the post this comment belongs to
+    // the post this comment belongs to
     public function post(): BelongsTo
     {
         return $this->belongsTo(Post::class);
@@ -112,8 +111,8 @@ class Comment extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(Comment::class, 'parent_id')
-                    ->where('is_approved', true)
-                    ->oldest();
+            ->where('is_approved', true)
+            ->oldest();
     }
 
     // All replies including nested (recursive)
@@ -121,8 +120,8 @@ class Comment extends Model
     {
         return $this->replies()->with('allReplies');
     }
-    //--Local Scopes-----------------------------------
-    
+    // --Local Scopes-----------------------------------
+
     // Only approved comments
     public function scopeApproved(Builder $query): Builder
     {
@@ -147,22 +146,22 @@ class Comment extends Model
         return $query->whereNotNull('parent_id');
     }
 
-    //--Business Logic-------------------------------------
-    
+    // --Business Logic-------------------------------------
+
     // Approve this comment
     public function approve(): bool
     {
         return $this->update(['is_approved' => true]);
     }
 
-     // Reject and soft delete
+    // Reject and soft delete
     public function reject(): bool
     {
-        //$this->update(['is_approved' => false]);
-        //Soft delete: recoverable, and prune:soft-deletes removes it later
+        // $this->update(['is_approved' => false]);
+        // Soft delete: recoverable, and prune:soft-deletes removes it later
         return (bool) $this->delete();
     }
-    
+
     // Check if user owns this comment
     public function isOwnedBy(User $user): bool
     {

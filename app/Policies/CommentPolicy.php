@@ -10,7 +10,7 @@ use App\Models\User;
 class CommentPolicy
 {
     // Admins can do everything
-    public function before(User $user, string $ability): bool|null
+    public function before(User $user, string $ability): ?bool
     {
         if ($user->is_admin) {
             return true;

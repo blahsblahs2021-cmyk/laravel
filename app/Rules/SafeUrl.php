@@ -4,7 +4,6 @@ namespace App\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Translation\PotentiallyTranslatedString;
 
 class SafeUrl implements ValidationRule
 {
@@ -22,6 +21,7 @@ class SafeUrl implements ValidationRule
         // Must be a valid URL
         if (! filter_var($value, FILTER_VALIDATE_URL)) {
             $fail("The {$attribute} must be a valid URL.");
+
             return;
         }
 
@@ -33,12 +33,13 @@ class SafeUrl implements ValidationRule
 
         foreach ($this->blockedDomains as $blocked) {
             // The domain itself, or a real subdomain (note the dot)
-            if ($host === $blocked || str_ends_with($host, '.' . $blocked)) {
+            if ($host === $blocked || str_ends_with($host, '.'.$blocked)) {
                 $fail("The {$attribute} points to a blocked domain.");
+
                 return;
             }
         }
-        /*$host = parse_url($value, PHP_URL_HOST); 
+        /*$host = parse_url($value, PHP_URL_HOST);
         $host = strtolower(ltrim($host ?? '', 'www.'));
 
         foreach ($this->blockedDomains as $blocked) {
@@ -47,8 +48,6 @@ class SafeUrl implements ValidationRule
                 return;
             }
         }*/
-
-        
 
         // Block IP addresses as URLs
         if (filter_var($host, FILTER_VALIDATE_IP)) {

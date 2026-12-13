@@ -9,7 +9,8 @@ class CategoryObserver
 {
     public function __construct(
         private CacheService $cache
-    ){}
+    ) {}
+
     /**
      * Handle the Category "created" event.
      */

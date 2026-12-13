@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Post;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use App\Models\Post;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BookmarkController extends Controller

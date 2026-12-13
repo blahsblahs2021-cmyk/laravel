@@ -3,15 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\V1\MeResource;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
-use App\Http\Resources\V1\MeResource;
 
 class AuthController extends Controller
 {
@@ -19,9 +18,9 @@ class AuthController extends Controller
     public function login(Request $request): MeResource
     {
         $request->validate([
-            'email'    => ['required', 'email'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
-            'device'   => ['nullable', 'string', 'max:255'],
+            'device' => ['nullable', 'string', 'max:255'],
             // device = where the token is used: 'iPhone 15', 'Chrome on Mac'
         ]);
 
@@ -54,32 +53,31 @@ class AuthController extends Controller
         // Load profile for the response
         $user->load('profile');
 
-       /*return response()->json([
-            'token' => $token->plainTextToken,
-            // plainTextToken = '1|abc123...' — only available right now
-            // After this response it's gone — the DB stores the hash only
-            'user'  => [
-                'id'       => $user->id,
-                'name'     => $user->name,
-                'email'    => $user->email,
-                'username' => $user->profile?->username,
-                'avatar'   => $user->avatar_url,
-                'role'     => $user->role->value,
-            ],
-        ]);*/
+        /*return response()->json([
+             'token' => $token->plainTextToken,
+             // plainTextToken = '1|abc123...' — only available right now
+             // After this response it's gone — the DB stores the hash only
+             'user'  => [
+                 'id'       => $user->id,
+                 'name'     => $user->name,
+                 'email'    => $user->email,
+                 'username' => $user->profile?->username,
+                 'avatar'   => $user->avatar_url,
+                 'role'     => $user->role->value,
+             ],
+         ]);*/
         return (new MeResource($user->loadMissing('profile')))
             ->additional(['token' => $token->plainTextToken]);   // { "data": {...}, "token": "1|..." }
     }
-
 
     // POST /api/register
     public function register(Request $request): MeResource
     {
         $validated = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
-            'device'   => ['nullable', 'string', 'max:255'],
+            'device' => ['nullable', 'string', 'max:255'],
         ]);
 
         $user = User::create($validated);
@@ -107,7 +105,7 @@ class AuthController extends Controller
             ->additional(['token' => $token->plainTextToken]);
     }
 
-     // GET /api/user
+    // GET /api/user
     public function me(Request $request): MeResource
     {
         /*$user = $request->user()->load('profile');
@@ -130,7 +128,7 @@ class AuthController extends Controller
         return new MeResource($request->user()->loadMissing('profile'));
     }
 
-     // POST /api/logout — revoke current token only
+    // POST /api/logout — revoke current token only
     public function logout(Request $request): JsonResponse
     {
         // currentAccessToken() = the token used in this request

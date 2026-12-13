@@ -2,10 +2,10 @@
 
 namespace App\Policies;
 
+use App\Enums\PostStatus;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
-use App\Enums\PostStatus;
 
 class PostPolicy
 {
@@ -13,7 +13,7 @@ class PostPolicy
     // Returning true = grant immediately, skip the method
     // Returning null = continue to the method below
     // Never return false here — it would block even admins
-    public function before(User $user, string $ability): bool|null
+    public function before(User $user, string $ability): ?bool
     {
         if ($user->is_admin) {
             return true; // admins can do everything
@@ -32,7 +32,7 @@ class PostPolicy
     /**
      * Determine whether the user can view the model.
      */
-     // ── view — GET /posts/{post} ───────────────────────────────
+    // ── view — GET /posts/{post} ───────────────────────────────
     public function view(?User $user, Post $post): bool
     {
         // Published posts are public
@@ -47,7 +47,7 @@ class PostPolicy
     // ── create — can the user write a post? ────
     public function create(User $user): bool
     {
-        //return $user->is_active && ($user->is_editor || $user->is_admin);
+        // return $user->is_active && ($user->is_editor || $user->is_admin);
         return $user->is_active;
     }
 
@@ -56,11 +56,12 @@ class PostPolicy
      */
     public function update(User $user, Post $post): bool
     {
-        //Editors can edit any post
-        if($user->is_editor){
+        // Editors can edit any post
+        if ($user->is_editor) {
             return true;
         }
-        //Authors can only edit their own posts
+
+        // Authors can only edit their own posts
         return $user->id === $post->user_id;
     }
 
@@ -69,7 +70,7 @@ class PostPolicy
      */
     public function delete(User $user, Post $post): bool
     {
-        //Authors can only delete their own posts
+        // Authors can only delete their own posts
         return $user->id === $post->user_id;
     }
 
@@ -96,7 +97,7 @@ class PostPolicy
         return $user->is_editor || $user->id === $post->user_id;
     }
 
-     // ── Custom: approve — with a message on denial ────────────
+    // ── Custom: approve — with a message on denial ────────────
     public function approve(User $user, Post $post): Response
     {
         return $user->is_editor

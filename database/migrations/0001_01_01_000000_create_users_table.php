@@ -18,14 +18,14 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
 
-            //we add these to the existing migration
+            // we add these to the existing migration
             $table->string('username')->unique()->nullable();
             $table->string('avatar')->nullable();
             $table->text('bio')->nullable();
             $table->string('website')->nullable();
             $table->enum('role', ['user', 'editor', 'admin'])->default('user');
             $table->boolean('is_active')->default(true);
-            
+
             $table->rememberToken();
             $table->timestamps();
         });

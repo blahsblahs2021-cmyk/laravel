@@ -6,7 +6,6 @@ use App\Models\Comment;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Comment>
@@ -21,11 +20,11 @@ class CommentFactory extends Factory
     public function definition(): array
     {
         return [
-            'post_id'     => Post::factory(),
-            'user_id'     => User::factory(),
-            'body'        => fake()->paragraph(),
+            'post_id' => Post::factory(),
+            'user_id' => User::factory(),
+            'body' => fake()->paragraph(),
             'is_approved' => true,
-            'ip_address'  => fake()->ipv4(),
+            'ip_address' => fake()->ipv4(),
         ];
     }
 

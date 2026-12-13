@@ -4,15 +4,15 @@ namespace App\Listeners;
 
 use App\Events\CommentPosted;
 use App\Models\Notification;
+use App\Notifications\CommentPostedNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Str;
-use App\Notifications\CommentPostedNotification;
 
 class NotifyPostAuthor implements ShouldQueue
 {
     public string $queue = 'notifications';
-    public int $tries =  3;
-    
+
+    public int $tries = 3;
 
     /**
      * Handle the event.
@@ -22,15 +22,15 @@ class NotifyPostAuthor implements ShouldQueue
         $comment = $event->comment;
         $post = $event->post;
 
-        //Don't notify if author commented on their own post
-        if($comment->user_id === $post->user_id){
+        // Don't notify if author commented on their own post
+        if ($comment->user_id === $post->user_id) {
             return;
         }
 
-        //$post->author must be loaded
+        // $post->author must be loaded
         $author = $post->author ?? $post->load('author')->author;
 
-        //Use Laravel's notification system
+        // Use Laravel's notification system
         $author->notify(
             new CommentPostedNotification($comment, $post)
         );
@@ -43,7 +43,7 @@ class NotifyPostAuthor implements ShouldQueue
             'data'      => [
                 'comment_id'    => $comment->id,
                 'post_id'       => $post->id,
-                'post_url'      => route('posts.show', $post) . '#comment-'.$comment->id 
+                'post_url'      => route('posts.show', $post) . '#comment-'.$comment->id
             ],
         ]);*/
     }

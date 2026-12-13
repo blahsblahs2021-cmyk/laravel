@@ -22,11 +22,11 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
-            //self-referential - reply to another comment
+            // self-referential - reply to another comment
             $table->foreignId('parent_id')
-                    ->nullable()
-                    ->constrained('comments')
-                    ->cascadeOnDelete();
+                ->nullable()
+                ->constrained('comments')
+                ->cascadeOnDelete();
             $table->text('body');
             $table->boolean('is_approved')->default(false);
             $table->unsignedInteger('like_count')->default(0);

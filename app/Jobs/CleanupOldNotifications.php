@@ -15,8 +15,8 @@ class CleanupOldNotifications implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    //public string $queue = 'maintenance';
-    public int    $tries = 1; // no retry for cleanup jobs
+    // public string $queue = 'maintenance';
+    public int $tries = 1; // no retry for cleanup jobs
 
     public function __construct(
         private int $daysOld = 30

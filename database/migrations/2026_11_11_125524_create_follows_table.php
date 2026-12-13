@@ -12,12 +12,12 @@ return new class extends Migration
     {
         Schema::create('follows', function (Blueprint $table) {
             $table->foreignId('follower_id')
-                  ->constrained('users')   // table name needed: column isn't "user_id"
-                  ->cascadeOnDelete();
+                ->constrained('users')   // table name needed: column isn't "user_id"
+                ->cascadeOnDelete();
 
             $table->foreignId('following_id')
-                  ->constrained('users')
-                  ->cascadeOnDelete();
+                ->constrained('users')
+                ->cascadeOnDelete();
 
             $table->timestamps();
 

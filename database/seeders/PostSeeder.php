@@ -2,12 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Post;
-use App\Models\User;
 use App\Models\Category;
+use App\Models\Post;
 use App\Models\Tag;
-
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class PostSeeder extends Seeder
@@ -20,9 +18,9 @@ class PostSeeder extends Seeder
         // ── Load existing records into memory ──────────────────
         // We load these ONCE and reuse them
         // Without this, every post would trigger new user/category creation
-        $users      = User::all();
+        $users = User::all();
         $categories = Category::all();
-        $tags       = Tag::all();
+        $tags = Tag::all();
 
         // ── Featured posts ─────────────────────────────────────
         // create() returns a Collection — so we can chain ->each()
@@ -47,10 +45,9 @@ class PostSeeder extends Seeder
             ->recycle($users)
             ->recycle($categories)
             ->create()
-            ->each(fn($post) =>
-                $post->tags()->attach(
-                    $tags->random(rand(1, 3))->pluck('id')
-                )
+            ->each(fn ($post) => $post->tags()->attach(
+                $tags->random(rand(1, 3))->pluck('id')
+            )
             );
 
         // ── Draft posts ────────────────────────────────────────
@@ -63,7 +60,7 @@ class PostSeeder extends Seeder
             ->for($editor, 'author') // 'author' = relationship name on Post
             ->recycle($categories)
             ->create();
-            // Draft posts don't get tags — fine for testing
+        // Draft posts don't get tags — fine for testing
 
         // Final counts: 5 featured + 30 published + 10 draft = 45 posts
     }

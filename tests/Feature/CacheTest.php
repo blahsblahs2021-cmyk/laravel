@@ -1,13 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
-use Tests\TestCase; 
 use App\Models\Post;
+use App\Services\CacheService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Tests\TestCase;
 
-class CacheTest extends TestCase{
+class CacheTest extends TestCase
+{
     use RefreshDatabase;
+
     public function test_home_page_caches_posts(): void
     {
         Cache::spy(); // spy — records all calls but doesn't fake
@@ -16,7 +18,7 @@ class CacheTest extends TestCase{
 
         // Assert remember was called with the right key
         Cache::shouldHaveReceived('remember')
-            ->withArgs(fn($key) => str_starts_with($key, 'posts.latest'))
+            ->withArgs(fn ($key) => str_starts_with($key, 'posts.latest'))
             ->once();
     }
 
@@ -41,7 +43,7 @@ class CacheTest extends TestCase{
     {
         $post = Post::factory()->published()->create();
 
-        $cacheService = app(\App\Services\CacheService::class);
+        $cacheService = app(CacheService::class);
 
         // First call — cache miss, hits DB
         $fromCache = $cacheService->getLatestPosts(1);

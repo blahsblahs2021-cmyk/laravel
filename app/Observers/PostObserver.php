@@ -2,23 +2,24 @@
 
 namespace App\Observers;
 
+use App\Enums\PostStatus;
+use App\Events\PostPublished;
 use App\Models\Post;
 use App\Models\User;
-use App\Events\PostPublished;
-use App\Enums\PostStatus;
-use App\Services\CacheService;
 use App\Notifications\PostSubmittedNotification;
+use App\Services\CacheService;
+use Illuminate\Support\Facades\Notification;
 
 class PostObserver
 {
-
     public function __construct(
         private CacheService $cache
-    ){}
+    ) {}
+
     /**
      * Handle the Post "created" event.
      */
-    //Fires after a post is created
+    // Fires after a post is created
     public function created(Post $post): void
     {
         $this->cache->bustPostCaches($post);
@@ -29,17 +30,17 @@ class PostObserver
     /**
      * Handle the Post "updated" event.
      */
-    //Fires after a post is updated
+    // Fires after a post is updated
     public function updated(Post $post): void
     {
-        //Always bust when a post changes
+        // Always bust when a post changes
         $this->cache->bustPostCaches($post);
 
-        //Auto-fire PostPublished when statis changes to published
-        if($post->wasChanged('status')){
+        // Auto-fire PostPublished when statis changes to published
+        if ($post->wasChanged('status')) {
             $this->notifyEditorsIfPending($post);
-            
-            if($post->status === PostStatus::Published){
+
+            if ($post->status === PostStatus::Published) {
                 PostPublished::dispatch($post);
             }
         }
@@ -48,9 +49,9 @@ class PostObserver
     /**
      * Handle the Post "deleted" event.
      */
-    //Fires before a post is deleted
+    // Fires before a post is deleted
     /*public function deleting(Post $post): void
-    {   
+    {
         //Clean up files - already in booted() but could move here
         if($post->cover_image){
             \Storage::disk('public')->delete($post->cover_image);
@@ -79,7 +80,7 @@ class PostObserver
 
         $editors = User::editors()->where('id', '!=', $post->user_id)->get();
 
-        \Illuminate\Support\Facades\Notification::send(
+        Notification::send(
             $editors,
             new PostSubmittedNotification($post->loadMissing('author'))
         );

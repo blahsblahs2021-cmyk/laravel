@@ -5,14 +5,13 @@ namespace App\Notifications;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class NewFollowerNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    //public string $queue = 'notifications';
+    // public string $queue = 'notifications';
 
     public function __construct(
         public readonly User $follower,
@@ -29,18 +28,16 @@ class NewFollowerNotification extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return [
-            'type'  => 'follow',
+            'type' => 'follow',
             'title' => "{$this->follower->name} started following you",
-            'body'  => null,
-            'data'  => [
-                'follower_id'       => $this->follower->id,
+            'body' => null,
+            'data' => [
+                'follower_id' => $this->follower->id,
                 'follower_username' => $this->follower->profile?->username,
-                'follower_url'      => $this->follower->profile?->username
+                'follower_url' => $this->follower->profile?->username
                     ? route('profile.show', $this->follower->profile->username)
                     : '#',
             ],
         ];
     }
-
-
 }

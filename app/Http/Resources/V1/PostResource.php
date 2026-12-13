@@ -12,16 +12,16 @@ class PostResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'           => $this->id,
-            'title'        => $this->title,
-            'slug'         => $this->slug,
-            'excerpt'      => $this->excerpt_or_body,
-            'cover_image'  => $this->cover_image_url,
-            'status'       => $this->status->value,
-            'is_featured'  => $this->is_featured,
+            'id' => $this->id,
+            'title' => $this->title,
+            'slug' => $this->slug,
+            'excerpt' => $this->excerpt_or_body,
+            'cover_image' => $this->cover_image_url,
+            'status' => $this->status->value,
+            'is_featured' => $this->is_featured,
             'reading_time' => $this->reading_time,          // minutes, as an integer
-            'views_count'  => $this->views_count,
-            'likes_count'  => $this->likes_count,           // real column (Lesson 6.2)
+            'views_count' => $this->views_count,
+            'likes_count' => $this->likes_count,           // real column (Lesson 6.2)
             'published_at' => $this->published_at?->toIso8601String(),
 
             // Present only when the controller used withCount('comments')
@@ -33,9 +33,9 @@ class PostResource extends JsonResource
             'url' => route('posts.show', $this->slug),
 
             // Relations: present only if eager loaded
-            'author'   => new UserResource($this->whenLoaded('author')),
+            'author' => new UserResource($this->whenLoaded('author')),
             'category' => new CategoryResource($this->whenLoaded('category')),
-            'tags'     => TagResource::collection($this->whenLoaded('tags')),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
         ];
     }
 }

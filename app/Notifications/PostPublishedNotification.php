@@ -2,11 +2,9 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 use App\Models\Post;
+use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Notification;
 
 class PostPublishedNotification extends Notification
 {
@@ -17,7 +15,7 @@ class PostPublishedNotification extends Notification
      */
     public function __construct(
         public readonly Post $post
-    ){
+    ) {
         $this->onQueue('notifications');
     }
 
@@ -28,19 +26,20 @@ class PostPublishedNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        //only database - don't spam email for every new post
+        // only database - don't spam email for every new post
         return ['database'];
     }
 
-    public function toDatabase(object $notifiable): array{
+    public function toDatabase(object $notifiable): array
+    {
         return [
             'type' => 'system',
             'title' => "{$this->post->author->name} published a new post",
-            'body'  => $this->post->title,
+            'body' => $this->post->title,
             'data' => [
-                'post_id'   => $this->post->id,
-                'post_url'  => route('posts.show', $this->post),   
-            ]
+                'post_id' => $this->post->id,
+                'post_url' => route('posts.show', $this->post),
+            ],
         ];
     }
 }

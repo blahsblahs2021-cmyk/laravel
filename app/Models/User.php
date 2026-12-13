@@ -2,30 +2,30 @@
 
 namespace App\Models;
 
-
 use App\Enums\UserRole;
+use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
-use App\Models\Comment;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Facades\DB;
-use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens; // ← add this first
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory; 
-    use Notifiable; // enables $user->notify(new SomeNotification) 
 
+    /** @use HasFactory<UserFactory> */
+    use HasFactory;
+
+    use Notifiable; // enables $user->notify(new SomeNotification)
 
     // Configuation -----------------------------
     /**
@@ -37,15 +37,14 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
-        //'username',
-        //'avatar',
-        //'bio',
-        //'website',
+        // 'username',
+        // 'avatar',
+        // 'bio',
+        // 'website',
         'role',
         'is_active',
     ];
 
-    
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -65,9 +64,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',  // Laravel 10+ — auto-hashes on set
-            'is_active'         => 'boolean',
-            'role'              => UserRole::class,
+            'password' => 'hashed',  // Laravel 10+ — auto-hashes on set
+            'is_active' => 'boolean',
+            'role' => UserRole::class,
         ];
     }
 
@@ -77,9 +76,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'is_editor',
     ];
 
-
-
-    //LifeCycle hooks--------------------
+    // LifeCycle hooks--------------------
     protected static function booted(): void
     {
         // Auto-generate username from name if not provided
@@ -105,21 +102,20 @@ class User extends Authenticatable implements MustVerifyEmail
             }
         });*/
 
-        //this guarantees every user always has a profile
+        // this guarantees every user always has a profile
         static::created(function (User $user) {
             $user->profile()->create([
-                'username' => \Str::slug($user->name) . '-' . $user->id,
+                'username' => \Str::slug($user->name).'-'.$user->id,
                 // e.g. 'john-doe-42' — always unique
             ]);
         });
 
-        //Profile deleted via cascadeOnDelete on the FK
-        //so no extra cleanup needed here
+        // Profile deleted via cascadeOnDelete on the FK
+        // so no extra cleanup needed here
     }
 
-
-    //Accessors --------------------------------
-     // Avatar URL — real image or generated placeholder
+    // Accessors --------------------------------
+    // Avatar URL — real image or generated placeholder
     /*protected function avatarUrl(): Attribute
     {
         return Attribute::make(
@@ -129,9 +125,9 @@ class User extends Authenticatable implements MustVerifyEmail
         );
     }*/
 
-    //Delegate avatar_url to profile
-    //User always has a profile (created in booted())
-    //so profile is never null
+    // Delegate avatar_url to profile
+    // User always has a profile (created in booted())
+    // so profile is never null
     /*protected function avatarUrl(): Attribute
     {
         return Attribute::make(
@@ -142,8 +138,8 @@ class User extends Authenticatable implements MustVerifyEmail
         );
     }*/
 
-
-    protected function avatarUrl(): Attribute{
+    protected function avatarUrl(): Attribute
+    {
         return Attribute::make(
             get: function () {
                 // Only use profile if it's already loaded in memory
@@ -153,9 +149,9 @@ class User extends Authenticatable implements MustVerifyEmail
                 }
 
                 // Fallback — generated avatar using the user's name
-                return "https://ui-avatars.com/api/?name=" .
-                    urlencode($this->name) .
-                    "&background=random&color=fff&size=128";
+                return 'https://ui-avatars.com/api/?name='.
+                    urlencode($this->name).
+                    '&background=random&color=fff&size=128';
             }
         );
     }
@@ -164,18 +160,19 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function isAdmin(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->role === UserRole::Admin,
+            get: fn () => $this->role === UserRole::Admin,
         );
     }
 
     protected function isEditor(): Attribute
     {
         return Attribute::make(
-            get: fn() => in_array($this->role, [UserRole::Admin, UserRole::Editor]),
+            get: fn () => in_array($this->role, [UserRole::Admin, UserRole::Editor]),
         );
     }
 
-    public function isTrustedCommenter(): bool{
+    public function isTrustedCommenter(): bool
+    {
         return $this->is_editor
             || $this->comments()->where('is_approved', true)->count() >= 3;
     }
@@ -184,17 +181,18 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function email(): Attribute
     {
         return Attribute::make(
-            set: fn(string $value) => strtolower(trim($value)),
+            set: fn (string $value) => strtolower(trim($value)),
         );
     }
 
-    //Relationships ---------------------------
-    
-    //the user's profile - hasOne because profiles.user_id points here
+    // Relationships ---------------------------
+
+    // the user's profile - hasOne because profiles.user_id points here
     public function profile(): HasOne
     {
         return $this->hasOne(Profile::class);
     }
+
     // Posts authored by this user
     public function posts(): HasMany
     {
@@ -205,7 +203,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function publishedPosts(): HasMany
     {
         return $this->hasMany(Post::class)
-                    ->where('status', 'published');
+            ->where('status', 'published');
     }
 
     // Comments made by this user
@@ -224,30 +222,33 @@ class User extends Authenticatable implements MustVerifyEmail
     public function unreadNotifications(): HasMany
     {
         return $this->hasMany(Notification::class)
-                    ->whereNull('read_at');
+            ->whereNull('read_at');
     }
 
-    //Users THE user follows
-    //Related pivot my key other key
-    public function following(): BelongsToMany{
+    // Users THE user follows
+    // Related pivot my key other key
+    public function following(): BelongsToMany
+    {
         return $this->belongsToMany(User::class, 'follows', 'follower_id', 'following_id')
             ->withTimestamps();
     }
 
-    //Users who follow THIS user: same pivot, keys swapped
-    public function followers():BelongsToMany{
+    // Users who follow THIS user: same pivot, keys swapped
+    public function followers(): BelongsToMany
+    {
         return $this->belongsToMany(User::class, 'follows', 'following_id', 'follower_id')
             ->withTimestamps();
     }
 
-    //Posts this user saved
-    public function bookmarkedPosts(): BelongsToMany{
+    // Posts this user saved
+    public function bookmarkedPosts(): BelongsToMany
+    {
         return $this->belongsToMany(Post::class, 'bookmarks')
-            ->withPivot('note') //without this, $post->pivot->note doesn't exists
+            ->withPivot('note') // without this, $post->pivot->note doesn't exists
             ->withTimestamps();
     }
 
-    //local scopes-----------------------------
+    // local scopes-----------------------------
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
@@ -265,15 +266,14 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function scopeSearch(Builder $query, string $term): Builder
     {
-        return $query->where(function(Builder $q) use ($term) {
-            $q->where('name',     'like', "%{$term}%")
-              ->orWhere('email',    'like', "%{$term}%")
-              ->orWhere('username', 'like', "%{$term}%");
+        return $query->where(function (Builder $q) use ($term) {
+            $q->where('name', 'like', "%{$term}%")
+                ->orWhere('email', 'like', "%{$term}%")
+                ->orWhere('username', 'like', "%{$term}%");
         });
     }
 
-
-    //business logic -------------------------------
+    // business logic -------------------------------
     // Promote user to editor
     public function promoteToEditor(): bool
     {
@@ -310,18 +310,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->id === $model->{$foreignKey};
     }
 
-
-    //Helpers----------------------
-    public function isFollowing(int $userId): bool{
-        //Runs an EXISTS query. Never loads the whole following list
+    // Helpers----------------------
+    public function isFollowing(int $userId): bool
+    {
+        // Runs an EXISTS query. Never loads the whole following list
         return $this->following()->wherePivot('following_id', $userId)->exists();
     }
 
-    //Returns true if the user is now following, false if they just unfollowed
+    // Returns true if the user is now following, false if they just unfollowed
     public function toggleFollow(int $targetId): bool
     {
         return DB::transaction(function () use ($targetId) {
-            $result   = $this->following()->toggle($targetId);
+            $result = $this->following()->toggle($targetId);
             $attached = count($result['attached']) > 0;
 
             $this->syncFollowCounts($targetId);
@@ -336,16 +336,16 @@ class User extends Authenticatable implements MustVerifyEmail
         // That avoids triggering a lazy load.
         Profile::where('user_id', $targetId)->update([
             'follower_count' => DB::table('follows')
-                                ->where('following_id', $targetId)->count(),
+                ->where('following_id', $targetId)->count(),
         ]);
 
         Profile::where('user_id', $this->id)->update([
             'following_count' => DB::table('follows')
-                                ->where('follower_id', $this->id)->count(),
+                ->where('follower_id', $this->id)->count(),
         ]);
     }
 
-    //Helpers for like
+    // Helpers for like
     public function likes(): HasMany
     {
         return $this->hasMany(Like::class);
@@ -360,8 +360,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->pluck('likeable_id');
     }
 
-
-    //helpers for bookmarks
+    // helpers for bookmarks
     // One EXISTS query. Use for a single post (the show page).
     public function isBookmarked(int $postId): bool
     {
@@ -372,9 +371,9 @@ class User extends Authenticatable implements MustVerifyEmail
     public function bookmarkedIds(iterable $postIds): Collection
     {
         return DB::table('bookmarks')
-                ->where('user_id', $this->id)
-                ->whereIn('post_id', collect($postIds)->all())
-                ->pluck('post_id');
+            ->where('user_id', $this->id)
+            ->whereIn('post_id', collect($postIds)->all())
+            ->pluck('post_id');
     }
 
     // true = now bookmarked, false = bookmark removed
@@ -388,13 +387,12 @@ class User extends Authenticatable implements MustVerifyEmail
         // insertOrIgnore, not attach(): if two clicks race, the second one hits the
         // composite PK and is silently skipped instead of throwing a 500
         DB::table('bookmarks')->insertOrIgnore([
-            'user_id'    => $this->id,
-            'post_id'    => $postId,
+            'user_id' => $this->id,
+            'post_id' => $postId,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         return true;
     }
-
 }

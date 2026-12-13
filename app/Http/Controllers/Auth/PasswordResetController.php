@@ -49,7 +49,7 @@ class PasswordResetController extends Controller
             ? back()->with('status', __($status))
             : back()->withInput()->withErrors(['email' => __($status)]);
     }
-    
+
     // ── Step 2: Reset the password with the token ─────────────
 
     // GET /reset-password/{token}
@@ -65,8 +65,8 @@ class PasswordResetController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
-            'token'    => ['required'],
-            'email'    => ['required', 'email'],
+            'token' => ['required'],
+            'email' => ['required', 'email'],
             'password' => [
                 'required',
                 'confirmed',
@@ -84,7 +84,7 @@ class PasswordResetController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user, string $password) {
                 $user->forceFill([
-                    'password'       => Hash::make($password),
+                    'password' => Hash::make($password),
                     'remember_token' => Str::random(60),
                 ])->save();
 

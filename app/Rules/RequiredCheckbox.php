@@ -7,9 +7,8 @@ use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ImplicitRule;   // ← makes it implicit
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Translation\PotentiallyTranslatedString;
 
-class RequiredCheckbox implements ValidationRule, ImplicitRule
+class RequiredCheckbox implements ImplicitRule, ValidationRule
 {
     // ImplicitRule = this rule runs even when the field is absent
     // Without it — if the checkbox is unchecked, the field isn't

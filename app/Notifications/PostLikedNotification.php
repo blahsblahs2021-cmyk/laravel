@@ -29,11 +29,11 @@ class PostLikedNotification extends Notification implements ShouldQueue
     public function toDatabase(object $notifiable): array
     {
         return [
-            'type'  => 'like',
+            'type' => 'like',
             'title' => "{$this->liker->name} liked your post",
-            'body'  => $this->post->title,
-            'data'  => [
-                'post_id'  => $this->post->id,
+            'body' => $this->post->title,
+            'data' => [
+                'post_id' => $this->post->id,
                 'liker_id' => $this->liker->id,
                 'post_url' => route('posts.show', $this->post),
             ],

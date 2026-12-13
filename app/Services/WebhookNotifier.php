@@ -22,7 +22,7 @@ class WebhookNotifier
             ->post($url, [
                 'event' => 'post.published',
                 'title' => $post->title,
-                'url'   => route('posts.show', $post),
+                'url' => route('posts.show', $post),
             ])
             ->successful();
     }

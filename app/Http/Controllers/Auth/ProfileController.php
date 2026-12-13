@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Models\Profile;
-use App\Models\Post;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateProfileRequest;
+use App\Models\Post;
+use App\Models\Profile;
+use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,38 +14,35 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
-use App\Http\Requests\UpdateProfileRequest;
-use App\Services\ImageService;
 
 class ProfileController extends Controller
 {
-
     public function __construct(
         private ImageService $imageService
-    ){}
+    ) {}
 
     /**
      * Handle the incoming request.
      */
 
-
-    //GET /users/{username}
-    public function show(String $username): View{
-        //Find profile by username - 404 if not found
+    // GET /users/{username}
+    public function show(string $username): View
+    {
+        // Find profile by username - 404 if not found
         $profile = Profile::with('user')
-                        ->where('username', $username)
-                        ->firstOrFail();
-        if(!$profile->is_public && auth()->id() != $profile->user_id){
+            ->where('username', $username)
+            ->firstOrFail();
+        if (! $profile->is_public && auth()->id() != $profile->user_id) {
             abort(404);
         }
 
-        //Load the user's published posts
-        $posts = Post::with('author.profile','category','tags')
-                    ->withCount('comments')
-                    ->where('user_id', $profile->user_id)
-                    ->published()
-                    ->latest('published_at')
-                    ->paginate(9);
+        // Load the user's published posts
+        $posts = Post::with('author.profile', 'category', 'tags')
+            ->withCount('comments')
+            ->where('user_id', $profile->user_id)
+            ->published()
+            ->latest('published_at')
+            ->paginate(9);
 
         $isFollowing = auth()->check()
             && auth()->id() !== $profile->user_id
@@ -56,9 +55,9 @@ class ProfileController extends Controller
     public function edit(Request $request): View
     {
         // Load user with profile — avoid N+1
-       /* $user = $request->user()->load('profile');
+        /* $user = $request->user()->load('profile');
 
-        return view('auth.profile', compact('user'));*/
+         return view('auth.profile', compact('user'));*/
         return view('auth.profile', [
             'user' => $request->user()->load('profile'),
             'status' => session('status'),
@@ -133,16 +132,14 @@ class ProfileController extends Controller
             ->route('profile.edit')
             ->with('success', 'Profile updated successfully.');*/
 
-
-
-        $user    = $request->user();
+        $user = $request->user();
         $profile = $user->profile;
 
         // Split validated data between user and profile tables
-        $userFields    = ['name', 'email'];
-        $profileFields = ['username','bio','website','location',
-                        'twitter','github','linkedin','theme',
-                        'email_notifications','is_public'];
+        $userFields = ['name', 'email'];
+        $profileFields = ['username', 'bio', 'website', 'location',
+            'twitter', 'github', 'linkedin', 'theme',
+            'email_notifications', 'is_public'];
 
         $validated = $request->validated();
 
@@ -170,7 +167,7 @@ class ProfileController extends Controller
                 ->store('avatars', 'public');*/
             $profileData['avatar'] = $this->imageService->storeAvatar(
                 $request->file('avatar'),
-                $profile->avatar //old path - will be deleted
+                $profile->avatar // old path - will be deleted
             );
         }
 
@@ -181,9 +178,9 @@ class ProfileController extends Controller
             ->with('success', 'profile-updated.');
     }
 
-
-    //PATCH /profile/password - update password separately
-    public function updatePassword(Request $request): RedirectResponse{
+    // PATCH /profile/password - update password separately
+    public function updatePassword(Request $request): RedirectResponse
+    {
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
             'password' => [
@@ -197,8 +194,9 @@ class ProfileController extends Controller
             'password' => $validated['password'],
         ]);
 
-        return back()->with('status','password-updated');
+        return back()->with('status', 'password-updated');
     }
+
     // DELETE /profile
     public function destroy(Request $request): RedirectResponse
     {

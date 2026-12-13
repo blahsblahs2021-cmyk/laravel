@@ -13,19 +13,19 @@ class CommentPostedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    //public string $queue = 'notifications';
-    public int    $tries = 3;
+    // public string $queue = 'notifications';
+    public int $tries = 3;
 
     public function __construct(
         public readonly Comment $comment,
-        public readonly Post    $post,
+        public readonly Post $post,
     ) {
         $this->onQueue('notifications');
     }
 
-    //---via() - which channel to use--------------------
-    //$notifiable = the User being notified
-    //Respect user preferences - only send email if they want it
+    // ---via() - which channel to use--------------------
+    // $notifiable = the User being notified
+    // Respect user preferences - only send email if they want it
     public function via(object $notifiable): array
     {
         $channels = ['database']; // always store in DB
@@ -38,19 +38,18 @@ class CommentPostedNotification extends Notification implements ShouldQueue
         return $channels;
     }
 
-
-    //-- toDatabase() - What goes in our Notification model---------
+    // -- toDatabase() - What goes in our Notification model---------
     public function toDatabase(object $notifiable): array
     {
         return [
-            'type'    => 'comment',
-            'title'   => "{$this->comment->author->name} commented on your post",
-            'body'    => \Str::limit($this->comment->body, 100),
-            'data'    => [
+            'type' => 'comment',
+            'title' => "{$this->comment->author->name} commented on your post",
+            'body' => \Str::limit($this->comment->body, 100),
+            'data' => [
                 'comment_id' => $this->comment->id,
-                'post_id'    => $this->post->id,
-                'post_slug'  => $this->post->slug,
-                'post_url'   => route('posts.show', $this->post),
+                'post_id' => $this->post->id,
+                'post_slug' => $this->post->slug,
+                'post_url' => route('posts.show', $this->post),
             ],
         ];
     }
@@ -66,10 +65,8 @@ class CommentPostedNotification extends Notification implements ShouldQueue
             ->line("{$this->comment->author->name} left a comment on your post:")
             ->line("**\"{$this->post->title}\"**")
             ->line("> {$this->comment->body}")
-            ->action('View Comment', route('posts.show', $this->post) . '#comment-' . $this->comment->id)
+            ->action('View Comment', route('posts.show', $this->post).'#comment-'.$this->comment->id)
             ->line('Thank you for sharing your knowledge with the community!')
-            ->salutation("— The " . config('app.name') . " team");
+            ->salutation('— The '.config('app.name').' team');
     }
-
-    
 }

@@ -33,11 +33,11 @@ class NotificationController extends Controller
     public function markAllAsRead(Request $request): RedirectResponse
     {
         auth()->user()
-              ->notifications()
-              ->whereNull('read_at')
-              ->update(['read_at' => now()]);
+            ->notifications()
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
 
-        \Cache::forget("user:" . auth()->id() . ":unread_count");
+        \Cache::forget('user:'.auth()->id().':unread_count');
 
         return back()->with('success', 'All notifications marked as read.');
     }

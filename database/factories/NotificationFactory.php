@@ -28,10 +28,10 @@ class NotificationFactory extends Factory
 
         return [
             'user_id' => User::factory(),
-            'type'    => $type,
-            'title'   => $this->titleFor($type),
-            'body'    => fake()->sentence(),
-            'data'    => [],
+            'type' => $type,
+            'title' => $this->titleFor($type),
+            'body' => fake()->sentence(),
+            'data' => [],
             'read_at' => fake()->boolean(40) ? now() : null,
         ];
     }
@@ -56,9 +56,9 @@ class NotificationFactory extends Factory
 
         return match ($type) {
             'comment' => "{$name} commented on your post",
-            'like'    => "{$name} liked your post",
-            'follow'  => "{$name} started following you",
-            default   => 'System notification',
+            'like' => "{$name} liked your post",
+            'follow' => "{$name} started following you",
+            default => 'System notification',
         };
     }
 }

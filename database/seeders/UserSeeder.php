@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
@@ -40,39 +39,39 @@ class UserSeeder extends Seeder
         */
 
         $admin = User::factory()->admin()->create([
-            'name'  => 'Admin User',
+            'name' => 'Admin User',
             'email' => 'admin@blog.com',
         ]);
 
         // Update the auto-created profile with realistic data
         $admin->profile()->update([
             'username' => 'admin',
-            'bio'      => 'Platform administrator and lead developer.',
-            'github'   => 'admin-user',
+            'bio' => 'Platform administrator and lead developer.',
+            'github' => 'admin-user',
             'location' => 'Tunis, Tunisia',
-            'is_public'=> true,
+            'is_public' => true,
         ]);
 
         $editor = User::factory()->editor()->create([
-            'name'  => 'Editor User',
+            'name' => 'Editor User',
             'email' => 'editor@blog.com',
         ]);
 
         $editor->profile()->update([
             'username' => 'editor',
-            'bio'      => 'Content editor. Passionate about clean writing.',
-            'twitter'  => 'editor_user',
+            'bio' => 'Content editor. Passionate about clean writing.',
+            'twitter' => 'editor_user',
             'location' => 'Sfax, Tunisia',
         ]);
 
         $user = User::factory()->create([
-            'name'  => 'Test User',
+            'name' => 'Test User',
             'email' => 'user@blog.com',
         ]);
 
         $user->profile()->update([
             'username' => 'testuser',
-            'bio'      => 'Just a regular user testing the platform.',
+            'bio' => 'Just a regular user testing the platform.',
         ]);
 
         // ── Random users ──────────────────────────────────────

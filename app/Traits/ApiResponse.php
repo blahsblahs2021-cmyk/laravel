@@ -9,9 +9,9 @@ use Illuminate\Http\JsonResponse;
 trait ApiResponse
 {
     protected function success(
-        mixed  $data    = null,
+        mixed $data = null,
         string $message = 'Success.',
-        int    $status  = 200
+        int $status = 200
     ): JsonResponse {
         $response = ['message' => $message];
 
@@ -23,7 +23,7 @@ trait ApiResponse
     }
 
     protected function created(
-        mixed  $data    = null,
+        mixed $data = null,
         string $message = 'Created successfully.'
     ): JsonResponse {
         return $this->success($data, $message, 201);
@@ -36,8 +36,8 @@ trait ApiResponse
 
     protected function error(
         string $message = 'An error occurred.',
-        int    $status  = 400,
-        array  $errors  = []
+        int $status = 400,
+        array $errors = []
     ): JsonResponse {
         $response = ['message' => $message];
 
@@ -67,7 +67,7 @@ trait ApiResponse
     {
         return response()->json([
             'message' => $message,
-            'errors'  => $errors,
+            'errors' => $errors,
         ], 422);
     }
 }

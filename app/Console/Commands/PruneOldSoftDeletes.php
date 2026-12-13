@@ -11,6 +11,7 @@ use Illuminate\Console\Command;
 class PruneOldSoftDeletes extends Command
 {
     protected $signature = 'prune:soft-deletes {--days=30}';
+
     protected $description = 'Permanently delete soft-deleted records older than N days';
 
     public function handle(): int
@@ -20,8 +21,8 @@ class PruneOldSoftDeletes extends Command
 
         // Force delete soft-deleted posts older than N days
         $posts = Post::onlyTrashed()
-                     ->where('deleted_at', '<', $cutoff)
-                     ->count();
+            ->where('deleted_at', '<', $cutoff)
+            ->count();
 
         /*Post::onlyTrashed()
             ->where('deleted_at', '<', $cutoff)
@@ -31,12 +32,10 @@ class PruneOldSoftDeletes extends Command
             ->where('deleted_at', '<', $cutoff)
             ->each(fn (Post $post) => $post->forceDelete());   // fires events per model
 
-        
-
         // Force delete soft-deleted comments
         $comments = Comment::onlyTrashed()
-                           ->where('deleted_at', '<', $cutoff)
-                           ->count();
+            ->where('deleted_at', '<', $cutoff)
+            ->count();
 
         /*Comment::onlyTrashed()
                ->where('deleted_at', '<', $cutoff)

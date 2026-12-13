@@ -6,25 +6,25 @@ namespace App\Enums;
 
 enum UserRole: string
 {
-    case User   = 'user';
+    case User = 'user';
     case Editor = 'editor';
-    case Admin  = 'admin';
+    case Admin = 'admin';
 
     public function label(): string
     {
-        return match($this) {
-            self::User   => 'User',
+        return match ($this) {
+            self::User => 'User',
             self::Editor => 'Editor',
-            self::Admin  => 'Administrator',
+            self::Admin => 'Administrator',
         };
     }
 
     public function color(): string
     {
-        return match($this) {
-            self::User   => 'gray',
+        return match ($this) {
+            self::User => 'gray',
             self::Editor => 'blue',
-            self::Admin  => 'red',
+            self::Admin => 'red',
         };
     }
 

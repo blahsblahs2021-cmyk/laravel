@@ -5,7 +5,6 @@ namespace App\Events;
 use App\Models\Post;
 use Illuminate\Foundation\Events\Dispatchable;
 
-
 class PostViewed
 {
     use Dispatchable;
@@ -16,5 +15,5 @@ class PostViewed
     public function __construct(
         public readonly Post $post,
         public readonly string $ipAddress,
-    ){}
+    ) {}
 }

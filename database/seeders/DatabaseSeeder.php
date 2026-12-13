@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -22,7 +21,7 @@ class DatabaseSeeder extends Seeder
             PostSeeder::class,          // ← needs users + categories to exist
             FollowSeeder::class,
             CommentSeeder::class,       // ← needs posts + users to exist
-            LikeSeeder::class,          //<- needs like
+            LikeSeeder::class,          // <- needs like
             BookmarkSeeder::class,      // for bookmarks
             NotificationSeeder::class,  // ← needs users to exist
         ]);

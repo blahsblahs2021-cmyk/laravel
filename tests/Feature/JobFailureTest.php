@@ -2,18 +2,17 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Tests\TestCase;
 use App\Jobs\SendWelcomeEmail;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
 
 class JobFailureTest extends TestCase
 {
     use RefreshDatabase;
-    
-    public function test_a_failed_welcome_email_is_logged_with_the_user_id(): void 
+
+    public function test_a_failed_welcome_email_is_logged_with_the_user_id(): void
     {
         Log::spy();
         $user = User::factory()->create();
@@ -22,6 +21,6 @@ class JobFailureTest extends TestCase
 
         Log::shouldHaveReceived('error')
             ->once()
-            ->withArgs(fn(string $message, array $context) => $context['user_id'] === $user->id);
+            ->withArgs(fn (string $message, array $context) => $context['user_id'] === $user->id);
     }
 }

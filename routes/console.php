@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Schedule;
+use App\Services\CacheService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 // ── Daily maintenance — 2am ────────────────────────────────────
 // Clean up read notifications older than 30 days — runs daily at 2am
@@ -20,8 +21,7 @@ Schedule::command('stats:refresh')
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/scheduler.log'));
 
-
-//---Weekly tasks--------------------------------------
+// ---Weekly tasks--------------------------------------
 // Prune soft-deleted records — runs every Sunday at 3am
 Schedule::command('prune:soft-deletes --days=60')
     ->weekly()
@@ -46,12 +46,11 @@ Schedule::command('sitemap:generate')
     ->withoutOverlapping()
     ->runInBackground()
     ->onSuccess(function () {
-        \Log::info('Sitemap generated successfully.');
+        Log::info('Sitemap generated successfully.');
     })
     ->onFailure(function () {
-        \Log::error('Sitemap generation failed.');
+        Log::error('Sitemap generation failed.');
     });
-
 
 // ── Cache tasks ────────────────────────────────────────────────
 // ── Every 5 minutes ────────────────────────────────────────────
@@ -71,14 +70,13 @@ Schedule::call(function () {
 
 // Re-cache popular posts — keeps the cache warm
 Schedule::call(function () {
-    app(\App\Services\CacheService::class)->getFeaturedPosts();
-    app(\App\Services\CacheService::class)->getLatestPosts();
+    app(CacheService::class)->getFeaturedPosts();
+    app(CacheService::class)->getLatestPosts();
 })
-->everyFiveMinutes()
-->name('warm-post-cache')
-->withoutOverlapping();
-//->runInBackground();
-
+    ->everyFiveMinutes()
+    ->name('warm-post-cache')
+    ->withoutOverlapping();
+// ->runInBackground();
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

@@ -17,11 +17,11 @@ class SearchController extends Controller
     public function __invoke(Request $request): View
     {
         $data = $request->validate([
-            'q'        => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
-        $term  = trim($data['q'] ?? '');
+        $term = trim($data['q'] ?? '');
         $posts = null;
 
         // Under 2 characters, '%a%' would match half the table: don't run it
@@ -45,9 +45,9 @@ class SearchController extends Controller
         }
 
         return view('search.index', [
-            'term'          => $term,
-            'posts'         => $posts,
-            'categories'    => $this->cache->getCategories(),
+            'term' => $term,
+            'posts' => $posts,
+            'categories' => $this->cache->getCategories(),
             'bookmarkedIds' => ($posts && auth()->check())
                 ? auth()->user()->bookmarkedIds($posts->getCollection()->pluck('id'))
                 : null,

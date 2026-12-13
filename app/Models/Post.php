@@ -5,25 +5,25 @@
 namespace App\Models;
 
 use App\Enums\PostStatus;
+use App\Models\Concerns\Likeable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
-use App\Models\Concerns\Likeable;
 use Laravel\Scout\Searchable;
 
 class Post extends Model
 {
     use HasFactory;
-    use SoftDeletes;
     use Likeable;
     use Searchable;
+    use SoftDeletes;
     // ── Configuration ──────────────────────────────────────────
 
     protected $fillable = [
@@ -36,18 +36,18 @@ class Post extends Model
     ];
 
     protected $casts = [
-        'is_featured'    => 'boolean',
+        'is_featured' => 'boolean',
         'allow_comments' => 'boolean',
-        'views_count'    => 'integer',
-        'likes_count'    => 'integer',
+        'views_count' => 'integer',
+        'likes_count' => 'integer',
         'comments_count' => 'integer',
-        'reading_time'   => 'integer',
-        'meta'           => 'array',
-        'status'         => PostStatus::class,
-        'published_at'   => 'datetime',
-        'scheduled_at'   => 'datetime',
-        'approved_at'    => 'datetime',
-        'deleted_at'     => 'datetime',
+        'reading_time' => 'integer',
+        'meta' => 'array',
+        'status' => PostStatus::class,
+        'published_at' => 'datetime',
+        'scheduled_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     protected $hidden = [
@@ -99,8 +99,8 @@ class Post extends Model
             }
         });*/
 
-        static::forceDeleted(function (Post $post){
-            if($post->cover_image){
+        static::forceDeleted(function (Post $post) {
+            if ($post->cover_image) {
                 Storage::disk('public')->delete($post->cover_image);
             }
         });
@@ -111,14 +111,14 @@ class Post extends Model
     protected function readingTimeLabel(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->reading_time . ' min read',
+            get: fn () => $this->reading_time.' min read',
         );
     }
 
     protected function coverImageUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->cover_image
+            get: fn () => $this->cover_image
                 ? Storage::disk('public')->url($this->cover_image)
                 : asset('images/placeholder.jpg'),
         );
@@ -127,7 +127,7 @@ class Post extends Model
     protected function excerptOrBody(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->excerpt
+            get: fn () => $this->excerpt
                 ?? Str::limit(strip_tags($this->body), 200),
         );
     }
@@ -135,7 +135,7 @@ class Post extends Model
     protected function isPublished(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->status === PostStatus::Published
+            get: fn () => $this->status === PostStatus::Published
                       && $this->published_at?->isPast(),
         );
     }
@@ -154,8 +154,9 @@ class Post extends Model
         return $query->where('is_featured', true);
     }
 
-    public function scopePending(Builder $query): Builder{
-        return $query->where('status',PostStatus::Pending);
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', PostStatus::Pending);
     }
 
     public function scopeDraft(Builder $query): Builder
@@ -166,21 +167,23 @@ class Post extends Model
     public function scopeForCategory(Builder $query, int|Category $category): Builder
     {
         $id = $category instanceof Category ? $category->id : $category;
+
         return $query->where('category_id', $id);
     }
 
     public function scopeForAuthor(Builder $query, int|User $author): Builder
     {
         $id = $author instanceof User ? $author->id : $author;
+
         return $query->where('user_id', $id);
     }
 
     public function scopeSearch(Builder $query, string $term): Builder
     {
-        return $query->where(function(Builder $q) use ($term) {
-            $q->where('title',   'like', "%{$term}%")
-              ->orWhere('body',   'like', "%{$term}%")
-              ->orWhere('excerpt','like', "%{$term}%");
+        return $query->where(function (Builder $q) use ($term) {
+            $q->where('title', 'like', "%{$term}%")
+                ->orWhere('body', 'like', "%{$term}%")
+                ->orWhere('excerpt', 'like', "%{$term}%");
         });
     }
 
@@ -218,12 +221,11 @@ class Post extends Model
 
     public function approvedComments(): HasMany
     {
-    return $this->hasMany(Comment::class)
-                ->where('is_approved', true);
-    }   
+        return $this->hasMany(Comment::class)
+            ->where('is_approved', true);
+    }
 
-
-    //bookmarks relationship
+    // bookmarks relationship
     public function bookmarkedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'bookmarks')->withTimestamps();
@@ -239,7 +241,7 @@ class Post extends Model
     public function unpublish(): bool
     {
         return $this->update([
-            'status'       => PostStatus::Draft,
+            'status' => PostStatus::Draft,
             'published_at' => null,
         ]);
     }
@@ -247,7 +249,7 @@ class Post extends Model
     public function approve(User $approver): bool
     {
         return $this->update([
-            'status'      => PostStatus::Published,
+            'status' => PostStatus::Published,
             'approved_by' => $approver->id,
             'approved_at' => now(),
         ]);
@@ -256,10 +258,10 @@ class Post extends Model
     public function reject(string $reason, User $reviewer): bool
     {
         return $this->update([
-            'status'        => PostStatus::Rejected,
+            'status' => PostStatus::Rejected,
             'reject_reason' => $reason,
-            'approved_by'   => $reviewer->id,
-            'approved_at'   => now(),
+            'approved_by' => $reviewer->id,
+            'approved_at' => now(),
         ]);
     }
 
@@ -274,22 +276,23 @@ class Post extends Model
             || in_array($user->role, ['admin', 'editor']);
     }
 
-
-    //Which colums to search, with the database engine, the array keys are
-    //used as column names in the SQL, so they must be real columns
-    public function toSearchableArray(): array{
+    // Which colums to search, with the database engine, the array keys are
+    // used as column names in the SQL, so they must be real columns
+    public function toSearchableArray(): array
+    {
         return [
             'title' => $this->title,
             'excerpt' => $this->excerpt,
-            //These values are what an external engine would index. The database
-            //engine ignores them and searches the raw columns.
-            'body'  => strip_tags($this->body),
+            // These values are what an external engine would index. The database
+            // engine ignores them and searches the raw columns.
+            'body' => strip_tags($this->body),
         ];
     }
 
-    //Decides What goes into an external index. Only published posts.
+    // Decides What goes into an external index. Only published posts.
     // (The database engine has no index, so it ignores this, see *GOTCHAS*.)
-    public function shouldBeSeachable(): bool{
+    public function shouldBeSeachable(): bool
+    {
         return $this->status === PostStatus::Published;
     }
 }

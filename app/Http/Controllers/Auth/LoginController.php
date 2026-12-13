@@ -27,7 +27,7 @@ class LoginController extends Controller
     {
         // 1. Validate input
         $request->validate([
-            'email'    => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
 
@@ -63,9 +63,8 @@ class LoginController extends Controller
         // before being redirected to login — sends them back there
         return redirect()->intended(route('dashboard'));
     }
-    
 
-     // Rate limiting helpers
+    // Rate limiting helpers
 
     private function ensureIsNotRateLimited(Request $request): void
     {
@@ -89,7 +88,7 @@ class LoginController extends Controller
     private function throttleKey(Request $request): string
     {
         return Str::transliterate(
-            Str::lower($request->input('email')) . '|' . $request->ip()
+            Str::lower($request->input('email')).'|'.$request->ip()
         );
     }
 }

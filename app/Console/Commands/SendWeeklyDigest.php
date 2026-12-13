@@ -10,7 +10,8 @@ use Illuminate\Console\Command;
 
 class SendWeeklyDigest extends Command
 {
-    protected $signature   = 'digest:send';
+    protected $signature = 'digest:send';
+
     protected $description = 'Queue weekly digest emails for all active subscribers';
 
     public function handle(): int
@@ -21,8 +22,7 @@ class SendWeeklyDigest extends Command
 
         // Only send to users who want email notifications
         User::active()
-            ->whereHas('profile', fn($q) =>
-                $q->where('email_notifications', true))
+            ->whereHas('profile', fn ($q) => $q->where('email_notifications', true))
             ->with('profile')
             ->chunk(100, function ($users) use (&$count) {
                 foreach ($users as $user) {

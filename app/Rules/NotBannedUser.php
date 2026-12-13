@@ -4,8 +4,8 @@ namespace App\Rules;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Translation\PotentiallyTranslatedString;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Translation\PotentiallyTranslatedString;
 
 class NotBannedUser implements ValidationRule
 {
@@ -23,6 +23,7 @@ class NotBannedUser implements ValidationRule
 
         if (in_array(strtolower($domain), $blockedDomains)) {
             $fail('Temporary email addresses are not allowed.');
+
             return;
         }
 

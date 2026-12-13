@@ -25,7 +25,7 @@ class EmailVerificationController extends Controller
 
         return view('auth.verify-email');
     }
-   
+
     // GET /verify-email/{id}/{hash}
     // The link in the verification email points here
     public function verify(EmailVerificationRequest $request): RedirectResponse
@@ -43,7 +43,6 @@ class EmailVerificationController extends Controller
 
         return redirect()->route('dashboard')->with('status', 'verified');
     }
-
 
     // POST /email/verification-notification
     // Resend the verification email

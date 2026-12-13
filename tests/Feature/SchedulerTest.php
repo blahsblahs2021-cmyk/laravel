@@ -1,27 +1,27 @@
-<?php 
+<?php
 
-use Illuminate\Support\Facades\Schedule;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Tests\TestCase;
+use App\Models\Notification;
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schedule;
+use Tests\TestCase;
 
-class SchedulerTest extends TestCase{
-
+class SchedulerTest extends TestCase
+{
     use RefreshDatabase;
-    
+
     public function test_cleanup_command_runs_correctly(): void
     {
         // Create old read notifications
-        \App\Models\Notification::factory(10)->create([
-            'read_at'    => now()->subDays(40),
+        Notification::factory(10)->create([
+            'read_at' => now()->subDays(40),
             'created_at' => now()->subDays(40),
         ]);
 
         // Create recent ones — should NOT be deleted
-        \App\Models\Notification::factory(3)->create([
-            'read_at'    => now()->subDays(5),
+        Notification::factory(3)->create([
+            'read_at' => now()->subDays(5),
             'created_at' => now()->subDays(5),
         ]);
 
@@ -31,9 +31,8 @@ class SchedulerTest extends TestCase{
             ->assertExitCode(0);
 
         // 10 old ones should be gone
-        $this->assertEquals(3, \App\Models\Notification::count());
+        $this->assertEquals(3, Notification::count());
     }
-
 
     public function test_sitemap_generates_a_file(): void
     {
@@ -76,10 +75,10 @@ class SchedulerTest extends TestCase{
         $events = collect($schedule->events())
             ->filter(fn($e) => str_contains($e->command, 'notifications:cleanup'));*/
 
-        $schedule = app(\Illuminate\Console\Scheduling\Schedule::class);
+        $schedule = app(Illuminate\Console\Scheduling\Schedule::class);
 
         $events = collect($schedule->events())
-            ->filter(fn($event) => str_contains(
+            ->filter(fn ($event) => str_contains(
                 $event->command,
                 'notifications:cleanup'
             ));

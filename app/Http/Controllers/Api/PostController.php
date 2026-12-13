@@ -44,7 +44,6 @@
 //         ]);
 //     }
 
-    
 //     // GET /api/posts/{post}
 //     public function show(Post $post): JsonResponse
 //     {
@@ -64,7 +63,6 @@
 //         ]);
 //     }
 
-    
 //     // POST /api/posts
 //     public function store(Request $request): JsonResponse
 //     {
@@ -156,9 +154,9 @@
 
 //         //return response()->json(null, 204);
 //         // 204 No Content — success with no body
-//         return $this->noContent();    
+//         return $this->noContent();
 //     }
-    
+
 //     // ── Private helper — consistent response shape ─────────────
 
 //     private function formatPost(Post $post, bool $detailed = false): array
@@ -241,7 +239,7 @@ class PostController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $filters = $request->validate([
-            'q'        => ['nullable', 'string', 'min:2', 'max:100'],
+            'q' => ['nullable', 'string', 'min:2', 'max:100'],
             'category' => ['nullable', 'integer', 'exists:categories,id'],
             'per_page' => ['nullable', 'integer', 'between:1,50'],
         ]);
@@ -293,17 +291,17 @@ class PostController extends Controller
         $this->authorize('create', Post::class);
 
         $data = $request->validate([
-            'title'       => ['required', 'string', 'max:255', Rule::unique('posts', 'title')],
-            'body'        => ['required', 'string', 'min:50'],
+            'title' => ['required', 'string', 'max:255', Rule::unique('posts', 'title')],
+            'body' => ['required', 'string', 'min:50'],
             'category_id' => ['required', 'exists:categories,id'],
-            'excerpt'     => ['nullable', 'string', 'max:500'],
-            'tags'        => ['nullable', 'array', 'max:5'],
-            'tags.*'      => ['exists:tags,id'],
-            'status'      => ['sometimes', Rule::in(['draft', 'published'])],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'tags' => ['nullable', 'array', 'max:5'],
+            'tags.*' => ['exists:tags,id'],
+            'status' => ['sometimes', Rule::in(['draft', 'published'])],
         ]);
 
         $data['user_id'] = $request->user()->id;
-        $data['status']  = $data['status'] ?? 'draft';
+        $data['status'] = $data['status'] ?? 'draft';
 
         if ($data['status'] === 'published') {
             $data['published_at'] = now();
@@ -322,21 +320,20 @@ class PostController extends Controller
         return $this->detail($post);
     }
 
-
     // PATCH /api/v1/posts/{post}
     public function update(Request $request, Post $post): PostDetailResource
     {
         $this->authorize('update', $post);
 
         $data = $request->validate([
-            'title'       => ['sometimes', 'string', 'max:255',
-                              Rule::unique('posts', 'title')->ignore($post->id)],
-            'body'        => ['sometimes', 'string', 'min:50'],
+            'title' => ['sometimes', 'string', 'max:255',
+                Rule::unique('posts', 'title')->ignore($post->id)],
+            'body' => ['sometimes', 'string', 'min:50'],
             'category_id' => ['sometimes', 'exists:categories,id'],
-            'excerpt'     => ['nullable', 'string', 'max:500'],
-            'tags'        => ['sometimes', 'array', 'max:5'],
-            'tags.*'      => ['exists:tags,id'],
-            'status'      => ['sometimes', Rule::in(['draft', 'published'])],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'tags' => ['sometimes', 'array', 'max:5'],
+            'tags.*' => ['exists:tags,id'],
+            'status' => ['sometimes', Rule::in(['draft', 'published'])],
         ]);
 
         if (($data['status'] ?? null) === 'published' && ! $post->published_at) {
@@ -357,7 +354,7 @@ class PostController extends Controller
         return $this->detail($post);
     }
 
-   // DELETE /api/v1/posts/{post}
+    // DELETE /api/v1/posts/{post}
     public function destroy(Post $post): Response
     {
         $this->authorize('delete', $post);
