@@ -1,16 +1,16 @@
 <?php
 
-use App\Models\User;
-use App\Models\Post;
 use App\Models\Comment;
+use App\Models\Post;
+use App\Models\User;
 use App\Notifications\CommentPostedNotification;
-use Illuminate\Support\Facades\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class NotificationTest extends TestCase
 {
-    use RefreshDatabase; 
+    use RefreshDatabase;
 
     public function test_author_notified_when_someone_comments(): void
     {
