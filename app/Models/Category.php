@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property-read string $full_name
+ */
 class Category extends Model
 {
     use HasFactory;
@@ -76,12 +82,14 @@ class Category extends Model
     // ---Relationships---------------------------
 
     // Self-referential — parent category
+    /** @return BelongsTo<Category, $this> */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'parent_id');
     }
 
     // Self-referential — child categories
+    /** @return HasMany<Category, $this> */
     public function children(): HasMany
     {
         return $this->hasMany(Category::class, 'parent_id')
@@ -89,6 +97,7 @@ class Category extends Model
     }
 
     // Recursive children — all descendants at any depth
+    /** @return HasMany<Category, $this> */
     public function allChildren(): HasMany
     {
         return $this->children()->with('allChildren');
@@ -97,12 +106,14 @@ class Category extends Model
     }
 
     // Posts in this category
+    /** @return HasMany<Post, $this> */
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
     }
 
     // Only published posts
+    /** @return HasMany<Post, $this> */
     public function publishedPosts(): HasMany
     {
         return $this->hasMany(Post::class)

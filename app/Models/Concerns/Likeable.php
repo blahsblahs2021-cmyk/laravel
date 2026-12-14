@@ -25,6 +25,7 @@ trait Likeable
         });
     }
 
+    /** @return MorphMany<Like, $this> */
     public function likes(): MorphMany
     {
         //                          related  morph name (likeable_type / likeable_id)

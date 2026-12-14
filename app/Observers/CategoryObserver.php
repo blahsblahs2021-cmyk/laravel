@@ -16,7 +16,7 @@ class CategoryObserver
      */
     public function saved(Category $category): void
     {
-        $this->cache->bustCategoryCaches($category);
+        $this->cache->bustCategoryCaches();
     }
 
     /**
@@ -32,8 +32,7 @@ class CategoryObserver
      */
     public function deleted(Category $category): void
     {
-        //
-        $this->cache->bustCategoryCaches($category);
+        $this->cache->bustCategoryCaches();
     }
 
     /**

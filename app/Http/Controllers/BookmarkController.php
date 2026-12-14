@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PostStatus;
 use App\Models\Post;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +15,8 @@ class BookmarkController extends Controller
     public function index(Request $request): View
     {
         $posts = $request->user()->bookmarkedPosts()
-            ->published()                          // a bookmarked draft/unpublished post is hidden, not deleted
+            ->where('posts.status', PostStatus::Published)
+            ->where('posts.published_at', '<=', now())
             ->with('author.profile', 'category')
             ->withCount('comments')
             ->orderByPivot('created_at', 'desc')   // newest bookmark first

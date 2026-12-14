@@ -63,7 +63,7 @@ class PostCrudTest extends TestCase
         // This renders the whole blade page, so it doubles as a smoke test for the view
         $this->get("/posts/{$post->slug}")
             ->assertOk()
-            ->assertSee($post->ttile);
+            ->assertSee($post->title);
     }
 
     public function test_a_draft_is_hidden_from_everyone_but_its_author(): void

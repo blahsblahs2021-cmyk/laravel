@@ -80,6 +80,9 @@ class PostPolicyTest extends TestCase
         $this->assertFalse(Gate::forUser(null)->allows('access-admin'));
     }
 
+    /**
+     * @param  'guest'|'stranger'|'owner'|'editor'|'admin'  $actor
+     */
     private function makeActor(string $actor, Post $post): ?User
     {
         return match ($actor) {

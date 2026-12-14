@@ -7,6 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property string|null $color
+ */
 class Tag extends Model
 {
     use HasFactory;
@@ -49,6 +55,7 @@ class Tag extends Model
     // --Relations-------------------------------------
 
     // Posts with this tag — many-to-many through post_tag pivot
+    /** @return BelongsToMany<Post, $this> */
     public function posts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class)
@@ -56,6 +63,7 @@ class Tag extends Model
     }
 
     // Only published posts with this tag
+    /** @return BelongsToMany<Post, $this> */
     public function publishedPosts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class)

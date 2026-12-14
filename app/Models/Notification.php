@@ -8,6 +8,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $user_id
+ * @property array<string, mixed> $data
+ * @property-read bool $is_unread
+ */
 class Notification extends Model
 {
     use HasFactory;
@@ -94,6 +99,7 @@ class Notification extends Model
 
     // --Relationships---------------------------
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -154,7 +160,7 @@ class Notification extends Model
         string $title,
         ?string $body = null,
         array $data = [],
-    ): static {
+    ): self {
         return static::create([
             'user_id' => $user->id,
             'type' => $type,

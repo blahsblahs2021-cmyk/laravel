@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Events\CommentPosted;
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
+use App\Notifications\CommentRejectedNotification;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +19,7 @@ class CommentController extends Controller
         $comments = Comment::with([
             'author.profile',
             // include soft-deleted posts so a deleted post can't crash the list
-            'post' => fn ($q) => $q->withTrashed(),
+            'post' => fn ($query) => $query->withoutGlobalScope(SoftDeletingScope::class),
         ])
             ->when($request->filled('status') && $request->status === 'pending',
                 fn ($q) => $q->pending())
@@ -69,7 +71,7 @@ class CommentController extends Controller
 
         $comment->reject();
         if ($wasPending && $commenter && $post) {
-            $comment->notify(new CommentRejectedNotification($post));
+            $commenter->notify(new CommentRejectedNotification($post));
         }
 
         return back()->with('success', $wasPending ? 'Comment rejected' : 'Comment deleted.');
@@ -87,15 +89,15 @@ class CommentController extends Controller
 
         // $comments = Comment::whereIn('id', $request->ids);
         // Eager load: this is a collection, and lazy loading is disabled in dev
-        $comment = Comment::with('author', 'post.author')
+        $comments = Comment::with('author', 'post.author')
             ->whereIn('id', $data['ids'])
             ->get();
 
-        if ($data['action'] === 'approve') { // if ($request->action === 'approve') {
+        if ($data['action'] === 'approve') {
             // $count = $comments->count();
             // $comments->update(['is_approved' => true]);
             // return back()->with('success', "{$count} comments approved.");
-            $pending = $comment->filter(fn ($c) => ! $c->is_approved);
+            $pending = $comments->filter(fn (Comment $comment) => ! $comment->is_approved);
 
             // A loop not a bulk update(), so every approval
             foreach ($pending as $comment) {

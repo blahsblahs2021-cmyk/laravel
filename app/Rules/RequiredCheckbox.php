@@ -3,8 +3,6 @@
 namespace App\Rules;
 
 use Closure;
-// Note: DataAwareRule gives the rule access to ALL form data
-use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ImplicitRule;   // ← makes it implicit
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -17,8 +15,18 @@ class RequiredCheckbox implements ImplicitRule, ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         // Checkbox sends '1' when checked, absent when unchecked
-        if (! $value || $value === '0') {
+        if (! $value) {
             $fail("You must accept the {$attribute} to continue.");
         }
+    }
+
+    public function passes($attribute, $value): bool
+    {
+        return (bool) $value;
+    }
+
+    public function message(): string
+    {
+        return 'You must accept the :attribute to continue.';
     }
 }

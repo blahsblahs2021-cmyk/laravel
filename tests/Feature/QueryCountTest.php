@@ -45,7 +45,7 @@ class QueryCountTest extends TestCase
     {
         $tags = Tag::factory(3)->create();
         $author = User::factory()->create();
-        $user = "/users/{$author->profile->username}";
+        $url = "/users/{$author->profile->username}";
 
         $this->makePosts(2, $tags, $author);
         $few = $this->countQueries(fn () => $this->get($url)->assertOk());

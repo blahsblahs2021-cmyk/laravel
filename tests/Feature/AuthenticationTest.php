@@ -9,7 +9,7 @@ use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\support\Facades\URL;
+use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -183,7 +183,7 @@ class AuthenticationTest extends TestCase
             ->assertSessionHasNoErrors();
 
         // Grab the token out of the notification that "would have been sent" and use use ti
-        Notification::assertSentto($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
             $this->post('/reset-password', [
                 'token' => $notification->token,
                 'email' => $user->email,

@@ -16,8 +16,9 @@ class CommentController extends Controller
     {
         $this->authorize('view', $post);
 
-        // topLevelComments: approved, no parent, newest first (Lesson 2.4)
-        $comments = $post->topLevelComments()
+        $comments = $post->comments()
+            ->approved()
+            ->topLevel()
             ->with('author.profile')
             ->withCount('replies')
             ->paginate(20);

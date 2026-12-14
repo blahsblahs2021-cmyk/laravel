@@ -19,13 +19,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
-
 /**
  * @property int $id
  * @property string $name
  * @property string $email
- * @property bool $is_editor
+ * @property UserRole $role
  * @property bool $is_active
+ * @property-read bool $is_admin
+ * @property-read bool $is_editor
+ * @property-read string $avatar_url
+ * @property-read Profile|null $profile
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -197,18 +200,21 @@ class User extends Authenticatable implements MustVerifyEmail
     // Relationships ---------------------------
 
     // the user's profile - hasOne because profiles.user_id points here
+    /** @return HasOne<Profile, $this> */
     public function profile(): HasOne
     {
         return $this->hasOne(Profile::class);
     }
 
     // Posts authored by this user
+    /** @return HasMany<Post, $this> */
     public function posts(): HasMany
     {
         return $this->hasMany(Post::class);
     }
 
     // Only published posts
+    /** @return HasMany<Post, $this> */
     public function publishedPosts(): HasMany
     {
         return $this->hasMany(Post::class)
@@ -216,18 +222,21 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Comments made by this user
+    /** @return HasMany<Comment, $this> */
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
     }
 
     // Notifications for this user
+    /** @return HasMany<Notification, $this> */
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
     }
 
     // Unread notifications only
+    /** @return HasMany<Notification, $this> */
     public function unreadNotifications(): HasMany
     {
         return $this->hasMany(Notification::class)
@@ -236,6 +245,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     // Users THE user follows
     // Related pivot my key other key
+    /** @return BelongsToMany<User, $this> */
     public function following(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'follows', 'follower_id', 'following_id')
@@ -243,6 +253,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Users who follow THIS user: same pivot, keys swapped
+    /** @return BelongsToMany<User, $this> */
     public function followers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'follows', 'following_id', 'follower_id')
@@ -250,6 +261,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Posts this user saved
+    /** @return BelongsToMany<Post, $this> */
     public function bookmarkedPosts(): BelongsToMany
     {
         return $this->belongsToMany(Post::class, 'bookmarks')
@@ -355,6 +367,7 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     // Helpers for like
+    /** @return HasMany<Like, $this> */
     public function likes(): HasMany
     {
         return $this->hasMany(Like::class);

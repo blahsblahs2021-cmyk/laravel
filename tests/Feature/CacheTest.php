@@ -12,12 +12,12 @@ class CacheTest extends TestCase
 
     public function test_home_page_caches_posts(): void
     {
-        Cache::spy(); // spy — records all calls but doesn't fake
+        $cache = Cache::spy(); // spy — records all calls but doesn't fake
 
         $this->get('/');
 
         // Assert remember was called with the right key
-        Cache::shouldHaveReceived('remember')
+        $cache->shouldHaveReceived('remember')
             ->withArgs(fn ($key) => str_starts_with($key, 'posts.latest'))
             ->once();
     }

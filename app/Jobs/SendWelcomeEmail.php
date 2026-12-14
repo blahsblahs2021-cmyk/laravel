@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Middleware\RateLimitedByUser;
 use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -56,7 +57,7 @@ class SendWelcomeEmail implements ShouldQueue
             new RateLimitedByUser,
 
             // Built-in: prevent same job from running simultaneously
-            new WithoutOverlapping($this->user->id),
+            new WithoutOverlapping((string) $this->user->id),
 
             // Built-in: rate limit using Laravel's rate limiter
             new RateLimited('emails'),

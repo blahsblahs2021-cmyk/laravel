@@ -23,6 +23,7 @@ class SearchController extends Controller
 
         $term = trim($data['q'] ?? '');
         $posts = null;
+        $postIds = [];
 
         // Under 2 characters, '%a%' would match half the table: don't run it
         if (mb_strlen($term) >= 2) {
@@ -37,11 +38,15 @@ class SearchController extends Controller
 
             $posts = $search->paginate(12)->withQueryString();
 
-            // Explicit eager loading: the same effect as with(), and it never
-            // trips preventLazyLoading. Call them separately: on a paginator,
-            // load() returns the inner collection, not the paginator.
-            $posts->load('author.profile', 'category', 'tags');
-            $posts->loadCount('comments');
+            foreach ($posts->items() as $post) {
+                if (! $post instanceof Post) {
+                    throw new \UnexpectedValueException('Search pagination returned a non-post item.');
+                }
+
+                $postIds[] = $post->id;
+                $post->load('author.profile', 'category', 'tags');
+                $post->loadCount('comments');
+            }
         }
 
         return view('search.index', [
@@ -49,7 +54,7 @@ class SearchController extends Controller
             'posts' => $posts,
             'categories' => $this->cache->getCategories(),
             'bookmarkedIds' => ($posts && auth()->check())
-                ? auth()->user()->bookmarkedIds($posts->getCollection()->pluck('id'))
+                ? auth()->user()->bookmarkedIds($postIds)
                 : null,
         ]);
     }

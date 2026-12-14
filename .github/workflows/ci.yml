@@ -23,7 +23,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5.1'            # use the version you deploy
+          php-version: '8.3'            # use the version you deploy
           extensions: mbstring, gd, pdo_sqlite
           coverage: none
 
@@ -52,7 +52,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5.1'
+          php-version: '8.3'
           extensions: mbstring, gd, pdo_sqlite
           coverage: none                # switch to pcov only if you add a coverage step
 

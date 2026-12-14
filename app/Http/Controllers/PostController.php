@@ -155,29 +155,6 @@ class PostController extends Controller
         return view('posts.create', compact('categories', 'tags'));
     }
 
-    private function handleCoverImageUpload(
-        Request $request,
-        ?string $existingImage = null
-    ): ?string {
-        if (! $request->hasFile('cover_image')) {
-            return $existingImage; // no new file — keep existing
-        }
-
-        if (! $request->file('cover_image')->isValid()) {
-            return $existingImage; // invalid upload — keep existing
-        }
-
-        // Delete old cover if replacing
-        if ($existingImage) {
-            \Storage::disk('public')->delete($existingImage);
-        }
-
-        // Store the new cover
-        return $request
-            ->file('cover_image')
-            ->store('covers', 'public');
-    }
-
     private function resolveStatus(string $requested, ?Post $post = null): string
     {
         // Drafts , and anything an editor does, pass through untouched

@@ -68,16 +68,6 @@ class AppServiceProvider extends ServiceProvider
         ]);
         // ── Gates ──────────────────────────────────────────────
 
-        // Super-admin bypass — runs before every gate AND policy
-        // Return true to grant everything, null to continue checking
-        Gate::before(function (User $user, string $ability) {
-            // Super admins bypass all gates and policies
-            if ($user->role->value === 'super_admin') {
-                return true;
-            }
-            // Returning null means: continue to the gate/policy
-        });
-
         Gate::define('update', function (User $user, Post $post) {
             return $user->is_admin || ($user->is_editor && $user->id === $post->user_id);
         });

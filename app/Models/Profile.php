@@ -8,6 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property int $user_id
+ * @property string $username
+ * @property string|null $avatar
+ * @property bool $is_public
+ * @property bool $email_notifications
+ * @property int $post_count
+ * @property int $follower_count
+ * @property int $following_count
+ * @property-read string $avatar_url
+ * @property-read User $user
+ */
 class Profile extends Model
 {
     use HasFactory;
@@ -41,7 +53,6 @@ class Profile extends Model
     protected function casts(): array
     {
         return [
-            'email_notifications' => 'boolean',
             'email_notifications' => 'boolean',
             'is_public' => 'boolean',
             'birth_date' => 'date',
@@ -81,6 +92,7 @@ class Profile extends Model
 
     // ── Relationship ───────────────────────────────────────────
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

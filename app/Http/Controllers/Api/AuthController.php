@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\MeResource;
 use App\Models\User;
+use App\Traits\ApiResponse;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,8 +15,10 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    use ApiResponse;
+
     // POST /api/login
-    public function login(Request $request): MeResource
+    public function login(Request $request): MeResource|JsonResponse
     {
         $request->validate([
             'email' => ['required', 'email'],
@@ -36,9 +39,7 @@ class AuthController extends Controller
 
         // Check if account is active
         if (! $user->is_active) {
-            return response()->json([
-                'message' => 'Your account has been deactivated.',
-            ], 403);
+            return $this->error('Your account has been deactivated.', 403);
         }
 
         // Create a token

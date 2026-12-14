@@ -257,9 +257,14 @@ class PostController extends Controller
 
             $posts = $search->paginate($perPage);
 
-            // Explicit eager loading after a Scout paginate (see Lesson 6.4)
-            $posts->load('author.profile', 'category', 'tags');
-            $posts->loadCount('comments');
+            foreach ($posts->items() as $post) {
+                if (! $post instanceof Post) {
+                    throw new \UnexpectedValueException('Scout pagination returned a non-post item.');
+                }
+
+                $post->load('author.profile', 'category', 'tags');
+                $post->loadCount('comments');
+            }
         } else {
             $posts = Post::with('author.profile', 'category', 'tags')
                 ->withCount('comments')

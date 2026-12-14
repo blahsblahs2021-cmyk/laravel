@@ -14,10 +14,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $category_id
+ * @property string $title
+ * @property string $slug
+ * @property string $body
+ * @property PostStatus $status
+ * @property bool $is_featured
+ * @property bool $allow_comments
+ * @property int $views_count
+ * @property int $likes_count
+ * @property int $comments_count
+ * @property int $reading_time
+ * @property Carbon|null $published_at
+ * @property-read bool $is_published
+ * @property-read string $reading_time_label
+ * @property-read string $cover_image_url
+ * @property-read string $excerpt_or_body
+ * @property-read User $author
+ */
 class Post extends Model
 {
     use HasFactory;
@@ -135,8 +157,8 @@ class Post extends Model
     protected function isPublished(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->status === PostStatus::Published
-                      && $this->published_at?->isPast(),
+            get: fn (): bool => $this->status === PostStatus::Published
+                      && ($this->published_at?->isPast() ?? false),
         );
     }
 
@@ -194,31 +216,37 @@ class Post extends Model
 
     // ── Relationships (covered in Lesson 2.4) ─────────────────
 
+    /** @return BelongsTo<User, $this> */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /** @return BelongsTo<Category, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
+    /** @return BelongsToMany<Tag, $this> */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->withTimestamps();
     }
 
+    /** @return HasMany<Comment, $this> */
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function approvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    /** @return HasMany<Comment, $this> */
     public function approvedComments(): HasMany
     {
         return $this->hasMany(Comment::class)
@@ -226,6 +254,7 @@ class Post extends Model
     }
 
     // bookmarks relationship
+    /** @return BelongsToMany<User, $this> */
     public function bookmarkedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'bookmarks')->withTimestamps();
@@ -273,7 +302,7 @@ class Post extends Model
     public function canBeEditedBy(User $user): bool
     {
         return $user->id === $this->user_id
-            || in_array($user->role, ['admin', 'editor']);
+            || $user->is_editor;
     }
 
     // Which colums to search, with the database engine, the array keys are
