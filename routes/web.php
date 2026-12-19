@@ -25,8 +25,10 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // Public posts listing
 Route::get('/posts', [PostController::class, 'index'])
     ->name('posts.index');
-// resource routes - one line of code to create all the 7 CRUD routes
-//Route::resource('posts', PostController::class);
+Route::middleware('auth')->get('/posts/create', [PostController::class, 'create'])
+    ->name('posts.create');
+Route::get('/posts/{post}', [PostController::class, 'show'])
+    ->name('posts.show');
 
 // Moderation: editors AND admins
 Route::middleware(['auth', 'can:moderate-content'])
