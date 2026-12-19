@@ -8,6 +8,7 @@ use Tests\TestCase;
 class SecurityHeadersTest extends TestCase
 {
     use RefreshDatabase;
+
     public function test_responses_contain_security_headers(): void
     {
         $response = $this->get('/');

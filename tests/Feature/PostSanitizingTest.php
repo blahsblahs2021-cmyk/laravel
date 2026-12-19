@@ -18,13 +18,13 @@ class PostSanitizingTest extends TestCase
         $this->signIn();
 
         $this->post('/posts', [
-            'title'       => 'A post with a nasty body',
-            'body'        => '<p>' . str_repeat('perfectly safe words here ', 20) . '</p>'
-                           . '<script>alert(1)</script>'
-                           . '<img src="x" onerror="alert(2)">'
-                           . '<a href="javascript:alert(3)">tap me</a>',
+            'title' => 'A post with a nasty body',
+            'body' => '<p>'.str_repeat('perfectly safe words here ', 20).'</p>'
+                           .'<script>alert(1)</script>'
+                           .'<img src="x" onerror="alert(2)">'
+                           .'<a href="javascript:alert(3)">tap me</a>',
             'category_id' => Category::factory()->create()->id,
-            'status'      => 'draft',
+            'status' => 'draft',
         ])->assertSessionHasNoErrors();
 
         $body = Post::firstOrFail()->body;

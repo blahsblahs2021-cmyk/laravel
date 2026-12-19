@@ -18,20 +18,19 @@ use App\Observers\PostObserver;
 use App\Policies\CommentPolicy;
 use App\Policies\PostPolicy;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\LazyLoadingViolationException;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Database\LazyLoadingViolationException;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
-
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -49,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
 
-        //Model::preventLazyLoading(! app()->isProduction());
+        // Model::preventLazyLoading(! app()->isProduction());
         Model::preventLazyLoading();                          // always on now
 
         Model::handleLazyLoadingViolationUsing(function (Model $model, string $relation) {
@@ -57,18 +56,16 @@ class AppServiceProvider extends ServiceProvider
                 throw new LazyLoadingViolationException($model, $relation);   // same as before
             }
 
-            logger()->warning("Lazy loading [{$relation}] on [" . $model::class . ']');   // visible, harmless
+            logger()->warning("Lazy loading [{$relation}] on [".$model::class.']');   // visible, harmless
         });
 
         DB::prohibitDestructiveCommands($this->app->isProduction());
-        
+
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
 
-
-        RateLimiter::for('api', fn (Request $request) =>
-            Limit::perMinute(60)->by($request->user()?->id ?: $request->ip())
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip())
         );
 
         // Notification Channel

@@ -199,7 +199,6 @@ Route::get('/about', function () {
     return view('about');
 })->name('about');
 
-
 if (app()->isLocal()) {
     Route::get('/preview/welcome-email', function () {
         $user = User::where('email', 'neowael2008@gmail.com')->first();

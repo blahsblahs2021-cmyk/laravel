@@ -20,7 +20,6 @@ use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 use Stevebauman\Purify\Facades\Purify;
 
-
 /**
  * @property int $id
  * @property int $user_id
