@@ -22,9 +22,11 @@ use Illuminate\Support\Facades\Route;
 // a simple closure route (good for quick testing)
 // Route::get('/',fn() => view('home'))->name('home');
 Route::get('/', [HomeController::class, 'index'])->name('home');
-
+// Public posts listing
+Route::get('/posts', [PostController::class, 'index'])
+    ->name('posts.index');
 // resource routes - one line of code to create all the 7 CRUD routes
-Route::resource('posts', PostController::class);
+//Route::resource('posts', PostController::class);
 
 // Moderation: editors AND admins
 Route::middleware(['auth', 'can:moderate-content'])
@@ -195,8 +197,11 @@ Route::get('/about', function () {
     return view('about');
 })->name('about');
 
-Route::get('/preview/welcome-email', function () {
-    $user = User::where('email', 'neowael2008@gmail.com')->first();
 
-    return new WelcomeMail($user);
-})->middleware('auth');
+if (app()->isLocal()) {
+    Route::get('/preview/welcome-email', function () {
+        $user = User::where('email', 'neowael2008@gmail.com')->first();
+
+        return new WelcomeMail($user);
+    })->middleware('auth');
+}

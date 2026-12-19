@@ -12,7 +12,8 @@ Route::middleware('guest')->group(function () {
 
     // Registration
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->middleware('throttle:10,1')->name('register.store');
 
     // Login
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -20,11 +21,13 @@ Route::middleware('guest')->group(function () {
 
     // Password reset — step 1: request a link
     Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])
+        ->middleware('throttle:5,1')->name('password.email');
 
     // Password reset — step 2: use the link to set new password
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:5,1')->name('password.update');
 });
 
 // --Auth Only - must be logged in

@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
+use Stevebauman\Purify\Facades\Purify;
+
 
 /**
  * @property int $id
@@ -105,6 +107,7 @@ class Post extends Model
 
         static::saving(function (Post $post) {
             if ($post->isDirty('body')) {
+                $post->body = Purify::clean($post->body);       // 1. sanitize FIRST
                 $words = str_word_count(strip_tags($post->body));
                 $post->reading_time = max(1, (int) ceil($words / 200));
             }

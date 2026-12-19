@@ -8,7 +8,7 @@ use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Laravel mounts this file under /api, so these are /api/v1...
-Route::prefix('v1')->name('api.v1.')->group(function () {
+Route::prefix('v1')->middleware('throttle:api')->name('api.v1.')->group(function () {
     // ---Public------------------------------------
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:10,1')->name('login');

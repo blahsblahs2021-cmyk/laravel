@@ -28,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
+        //$middleware->trustProxies(at: ['10.0.0.0/8']);     // the proxy's address range
+        // $middleware->trustProxies(at: '*');             // only if the app is reachable ONLY through the proxy
+        $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'active' => EnsureUserIsActive::class,
