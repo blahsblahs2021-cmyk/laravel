@@ -16,7 +16,7 @@ return new class extends Migration
             // Self-referential FK - category can have a parent category
             $table->foreignId('parent_id')
                 ->nullable()
-                ->constained('categories') // references this Table
+                ->constrained('categories') // references this Table
                 ->nullOnDelete();
             $table->string('name');
             $table->string('slug')->unique();
