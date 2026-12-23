@@ -19,7 +19,7 @@ class TagController extends Controller
     public function index(): View
     {
         $tags = Tag::withCount('posts')
-            ->orderByDesc('post_count')
+            ->orderByDesc('posts_count')
             ->get();
 
         return view('admin.tags.index', compact('tags'));
