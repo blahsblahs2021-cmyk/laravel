@@ -18,6 +18,16 @@ use App\Http\Controllers\SearchController;
 use App\Mail\WelcomeMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+Route::get('/sitemap.xml', function () {
+    abort_unless(Storage::disk('local')->exists('sitemap.xml'), 404);
+
+    return response(Storage::disk('local')->get('sitemap.xml'), 200, [
+        'Content-Type' => 'application/xml',
+        'Cache-Control' => 'public, max-age=3600',
+    ]);
+})->name('sitemap');
 
 // a simple closure route (good for quick testing)
 // Route::get('/',fn() => view('home'))->name('home');

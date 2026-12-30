@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Storage;
 
 class GenerateSitemap extends Command
 {
@@ -20,10 +21,8 @@ class GenerateSitemap extends Command
 
         $xml = $this->buildSitemap();
 
-        // Save to public directory
-        file_put_contents(public_path('sitemap.xml'), $xml);
-
-        $this->info('Sitemap generated at public/sitemap.xml');
+        Storage::disk('local')->put('sitemap.xml', $xml);
+        $this->info('Sitemap generated.');
 
         return Command::SUCCESS;
     }

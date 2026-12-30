@@ -69,10 +69,7 @@ class ConsoleCommandsTest extends TestCase
     // --sitemap:generate-------------
     public function test_the_sitemap_lists_published_posts_and_is_valid_xml(): void
     {
-        // Point public_path() at a temp folder so we never overwrite the real sitemap.xml
-        $dir = sys_get_temp_dir().'/sitemap-test'.uniqid();
-        mkdir($dir);
-        $this->app->usePublicPath($dir);
+        Storage::fake('local');
 
         $published = Post::factory()->published()->create();
         $draft = Post::factory()->draft()->create();
@@ -80,16 +77,17 @@ class ConsoleCommandsTest extends TestCase
 
         $this->artisan('sitemap:generate')->assertSuccessful();
 
-        $xml = file_get_contents($dir.'/sitemap.xml');
+        $xml = Storage::disk('local')->get('sitemap.xml');
 
         libxml_use_internal_errors(true);
         $this->assertNotFalse(simplexml_load_string($xml), 'sitemap.xml is not valid XML');
         $this->assertStringContainsString(route('posts.show', $published->slug), $xml);
         $this->assertStringNotContainsString($draft->slug, $xml);
 
-        @unlink($dir.'/sitemap.xml');
-        @rmdir($dir);
-
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml')
+            ->assertSee($xml, false);
     }
 
     // stats:refresh
