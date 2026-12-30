@@ -5,6 +5,7 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SchedulerTest extends TestCase
@@ -36,19 +37,20 @@ class SchedulerTest extends TestCase
 
     public function test_sitemap_generates_a_file(): void
     {
+        Storage::fake('local');
+
         Post::factory(5)->published()->create();
 
         $this->artisan('sitemap:generate')
             ->assertExitCode(0);
 
-        $this->assertFileExists(public_path('sitemap.xml'));
-
-        $content = file_get_contents(public_path('sitemap.xml'));
+        $content = Storage::disk('local')->get('sitemap.xml');
         $this->assertStringContainsString('<urlset', $content);
         $this->assertStringContainsString('<loc>', $content);
 
-        // Clean up
-        unlink(public_path('sitemap.xml'));
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml');
     }
 
     public function test_stats_refresh_recalculates_correctly(): void
